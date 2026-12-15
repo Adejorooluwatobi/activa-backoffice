@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Platform Dashboard — Activa Backoffice</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/activa_logo_mark.jpg">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {} }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/admin-custom.css">
+</head>
+<body class="h-full flex flex-col font-sans select-none overflow-hidden transition-colors duration-200">
+
+  <!-- Header -->
+  <div id="admin-header"></div>
+
+  <!-- Shell: Sidebar + Content -->
+  <div class="flex flex-1 overflow-hidden relative">
+    
+    <!-- Sidebar -->
+    <div id="admin-sidebar"></div>
+
+    <!-- Main Viewport -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-8">
+      <div class="max-w-7xl mx-auto space-y-8">
+        
+        <!-- Welcome Hero Banner -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-6 border-slate-200 dark:border-slate-800">
+          <div>
+            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 text-xs font-bold uppercase tracking-wider mb-2">
+              <i class="fa-solid fa-gauge-high"></i>
+              <span>Live Executive Telemetry</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold theme-text-primary tracking-tight">
+              Platform Command Center
+            </h1>
+            <p class="text-xs sm:text-sm theme-text-muted mt-1">
+              Global metrics, community growth, active lectures, and trust & safety oversight across all organizations.
+            </p>
+          </div>
+
+          <div class="flex items-center space-x-3 shrink-0">
+            <button onclick="refreshDashboard()" 
+                    class="px-4 py-2 theme-surface border hover:border-slate-400 dark:hover:border-slate-600 theme-text-primary rounded-xl text-xs font-semibold transition hover-lift flex items-center space-x-2">
+              <i class="fa-solid fa-arrows-rotate text-purple-500"></i>
+              <span>Refresh Metrics</span>
+            </button>
+            <a href="moderation.html" 
+               class="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold shadow-md transition hover-lift flex items-center space-x-2">
+              <i class="fa-solid fa-shield-halved text-xs"></i>
+              <span>Review Flagged Queue</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Metric KPI Cards (PlatformMetricsDto) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          
+          <!-- Card 1: Users -->
+          <div class="theme-surface border rounded-3xl p-5 shadow-sm space-y-3 hover-lift">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold theme-text-muted uppercase tracking-wider">Registered Users</span>
+              <div class="w-9 h-9 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                <i class="fa-solid fa-users text-sm"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline space-x-2">
+              <span class="text-2xl sm:text-3xl font-extrabold theme-text-primary" id="kpiTotalUsers">1,485</span>
+              <span class="text-xs font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full">+12.4%</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] theme-text-muted pt-2 border-t border-slate-100 dark:border-slate-800/80">
+              <span>Active this month</span>
+              <span class="font-bold theme-text-primary" id="kpiActiveUsers">1,042 (70.1%)</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Communities -->
+          <div class="theme-surface border rounded-3xl p-5 shadow-sm space-y-3 hover-lift">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold theme-text-muted uppercase tracking-wider">Active Groups</span>
+              <div class="w-9 h-9 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <i class="fa-solid fa-people-roof text-sm"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline space-x-2">
+              <span class="text-2xl sm:text-3xl font-extrabold theme-text-primary" id="kpiTotalGroups">34</span>
+              <span class="text-xs font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full">100% Active</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] theme-text-muted pt-2 border-t border-slate-100 dark:border-slate-800/80">
+              <span>Avg. size</span>
+              <span class="font-bold theme-text-primary">43 members / group</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Lectures -->
+          <div class="theme-surface border rounded-3xl p-5 shadow-sm space-y-3 hover-lift">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold theme-text-muted uppercase tracking-wider">Published Lectures</span>
+              <div class="w-9 h-9 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <i class="fa-solid fa-chalkboard-user text-sm"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline space-x-2">
+              <span class="text-2xl sm:text-3xl font-extrabold theme-text-primary" id="kpiTotalLectures">178</span>
+              <span class="text-xs font-bold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-full">Syllabi</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] theme-text-muted pt-2 border-t border-slate-100 dark:border-slate-800/80">
+              <span>Study completion rate</span>
+              <span class="font-bold theme-text-primary">82.4%</span>
+            </div>
+          </div>
+
+          <!-- Card 4: Q&A & Reputation -->
+          <div class="theme-surface border rounded-3xl p-5 shadow-sm space-y-3 hover-lift">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold theme-text-muted uppercase tracking-wider">Discussions & Rep</span>
+              <div class="w-9 h-9 rounded-2xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+                <i class="fa-solid fa-award text-sm"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline space-x-2">
+              <span class="text-2xl sm:text-3xl font-extrabold theme-text-primary" id="kpiTotalAnswers">2,865</span>
+              <span class="text-xs font-bold text-purple-500 bg-purple-500/10 px-2 py-0.5 rounded-full">Answers</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] theme-text-muted pt-2 border-t border-slate-100 dark:border-slate-800/80">
+              <span>Reputation Points Pool</span>
+              <span class="font-bold theme-text-primary" id="kpiReputation">64,890 pts</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 2-Column Section: Engagement Metrics & System Health -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Left 2 Cols: Activity Ratios & High-Growth Communities -->
+          <div class="lg:col-span-2 space-y-6">
+            
+            <!-- Learning Velocity Ratios -->
+            <div class="theme-surface border rounded-3xl p-6 shadow-sm space-y-4">
+              <div class="flex items-center justify-between border-b pb-4 border-slate-100 dark:border-slate-800">
+                <div>
+                  <h3 class="text-sm font-extrabold theme-text-primary">Knowledge Retention & Gamification Health</h3>
+                  <p class="text-xs theme-text-muted">Core metrics tracking platform engagement vs unstructured chats (WhatsApp)</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                  BRD Targets Met
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="p-4 rounded-2xl theme-surface-subtle border space-y-1">
+                  <div class="text-[11px] font-semibold theme-text-muted">Survey-to-Join Rate</div>
+                  <div class="text-xl font-extrabold text-blue-600 dark:text-blue-400">89.2%</div>
+                  <div class="text-[10px] theme-text-muted">New users joining recommended groups</div>
+                </div>
+                <div class="p-4 rounded-2xl theme-surface-subtle border space-y-1">
+                  <div class="text-[11px] font-semibold theme-text-muted">Solution Acceptance Rate</div>
+                  <div class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">76.4%</div>
+                  <div class="text-[10px] theme-text-muted">Questions marked with accepted answer</div>
+                </div>
+                <div class="p-4 rounded-2xl theme-surface-subtle border space-y-1">
+                  <div class="text-[11px] font-semibold theme-text-muted">Median Answer Latency</div>
+                  <div class="text-xl font-extrabold text-purple-600 dark:text-purple-400">38 min</div>
+                  <div class="text-[10px] theme-text-muted">Time from question to first answer</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Top Active Communities Table -->
+            <div class="theme-surface border rounded-3xl p-6 shadow-sm space-y-4">
+              <div class="flex items-center justify-between border-b pb-4 border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                  <h3 class="text-sm font-extrabold theme-text-primary">Top Communities by Engagement</h3>
+                </div>
+                <a href="groups.html" class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">
+                  View All 34 Groups →
+                </a>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="theme-table-header border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider font-bold">
+                      <th class="py-2.5 px-3">Group Name</th>
+                      <th class="py-2.5 px-3">Category</th>
+                      <th class="py-2.5 px-3">Members</th>
+                      <th class="py-2.5 px-3">Lectures</th>
+                      <th class="py-2.5 px-3">Join Policy</th>
+                      <th class="py-2.5 px-3 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="topGroupsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800">
+                    <!-- Injected dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Col: System Health & Trust & Safety Alerts -->
+          <div class="space-y-6">
+            
+            <!-- Trust & Safety Quick Inbox -->
+            <div class="theme-surface border rounded-3xl p-6 shadow-sm space-y-4">
+              <div class="flex items-center justify-between border-b pb-3 border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+                  <h3 class="text-sm font-extrabold theme-text-primary">Flagged Content Queue</h3>
+                </div>
+                <a href="moderation.html" class="text-xs text-rose-500 font-semibold hover:underline">
+                  Queue →
+                </a>
+              </div>
+
+              <div id="dashboardFlaggedList" class="space-y-3">
+                <!-- Injected dynamically -->
+              </div>
+            </div>
+
+            <!-- Platform Infrastructure Status -->
+            <div class="theme-surface border rounded-3xl p-6 shadow-sm space-y-4">
+              <h3 class="text-sm font-extrabold theme-text-primary border-b pb-3 border-slate-100 dark:border-slate-800">
+                System Infrastructure & Health
+              </h3>
+
+              <div class="space-y-3 text-xs">
+                <div class="flex items-center justify-between p-3 rounded-2xl theme-surface-subtle border">
+                  <div class="flex items-center space-x-2.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <div>
+                      <div class="font-bold theme-text-primary">ASP.NET Core Web API</div>
+                      <div class="text-[10px] theme-text-muted">Activa.Api v1.0 • .NET 9.0</div>
+                    </div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">99.98%</span>
+                </div>
+
+                <div class="flex items-center justify-between p-3 rounded-2xl theme-surface-subtle border">
+                  <div class="flex items-center space-x-2.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <div>
+                      <div class="font-bold theme-text-primary">PostgreSQL Database</div>
+                      <div class="text-[10px] theme-text-muted">EF Core Relational Schema</div>
+                    </div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">Healthy</span>
+                </div>
+
+                <div class="flex items-center justify-between p-3 rounded-2xl theme-surface-subtle border">
+                  <div class="flex items-center space-x-2.5">
+                    <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                    <div>
+                      <div class="font-bold theme-text-primary">SignalR Real-Time Hub</div>
+                      <div class="text-[10px] theme-text-muted">Live discussion upvotes & answers</div>
+                    </div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 font-bold text-[10px]">Active</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <div id="admin-modals"></div>
+
+  <!-- Scripts -->
+  <script src="assets/js/admin-mockData.js"></script>
+  <script src="assets/js/admin-state.js"></script>
+  <script src="assets/js/admin-api.js"></script>
+  <script src="assets/js/admin-theme.js"></script>
+  <script src="assets/js/components/admin-header.js"></script>
+  <script src="assets/js/components/admin-sidebar.js"></script>
+  <script src="assets/js/components/admin-modals.js"></script>
+
+  <!-- Page Logic -->
+  <script>
+    function renderDashboard() {
+      const store = window.adminStore;
+      if (!store) return;
+
+      const m = store.getMetrics();
+      document.getElementById('kpiTotalUsers').innerText = m.totalUsers.toLocaleString();
+      document.getElementById('kpiActiveUsers').innerText = `${m.activeUsers.toLocaleString()} (${((m.activeUsers/m.totalUsers)*100).toFixed(1)}%)`;
+      document.getElementById('kpiTotalGroups').innerText = m.totalGroups;
+      document.getElementById('kpiTotalLectures').innerText = m.totalLectures;
+      document.getElementById('kpiTotalAnswers').innerText = m.totalAnswers.toLocaleString();
+      document.getElementById('kpiReputation').innerText = `${m.totalReputationPoints.toLocaleString()} pts`;
+
+      // Top Groups Table
+      const groups = store.getGroups().slice(0, 4);
+      const groupsTbody = document.getElementById('topGroupsTableBody');
+      groupsTbody.innerHTML = groups.map(g => `
+        <tr class="theme-table-row transition">
+          <td class="py-3 px-3 font-bold theme-text-primary">
+            <div class="flex items-center space-x-2">
+              <span>${g.name}</span>
+              ${g.isVerified ? '<i class="fa-solid fa-circle-check text-blue-500 text-[10px]" title="Verified Official"></i>' : ''}
+            </div>
+          </td>
+          <td class="py-3 px-3 theme-text-muted">${g.category}</td>
+          <td class="py-3 px-3 font-semibold theme-text-primary">${g.membersCount}</td>
+          <td class="py-3 px-3 font-semibold theme-text-primary">${g.lecturesCount}</td>
+          <td class="py-3 px-3">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${g.joinPolicy === 'Open' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'}">
+              ${g.joinPolicy}
+            </span>
+          </td>
+          <td class="py-3 px-3 text-right">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${g.status === 'Active' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-rose-500/10 text-rose-600'}">
+              ${g.status}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+
+      // Flagged queue items in dashboard
+      const flagged = store.getModerationQueue('Pending').slice(0, 2);
+      const flaggedContainer = document.getElementById('dashboardFlaggedList');
+      if (flagged.length === 0) {
+        flaggedContainer.innerHTML = `
+          <div class="text-center py-6 theme-text-muted text-xs">
+            <i class="fa-solid fa-circle-check text-emerald-500 text-lg mb-1 block"></i>
+            Queue is clear! Zero pending flags.
+          </div>
+        `;
+      } else {
+        flaggedContainer.innerHTML = flagged.map(f => `
+          <div class="p-3 rounded-2xl theme-surface-subtle border space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-rose-500 uppercase tracking-wider">${f.targetType} Flagged</span>
+              <span class="text-slate-400 font-mono text-[10px]">Just now</span>
+            </div>
+            <div class="font-bold text-xs theme-text-primary line-clamp-1">${f.title}</div>
+            <div class="text-[11px] theme-text-muted line-clamp-2">${f.bodyText}</div>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-200 dark:border-slate-800 text-[10px]">
+              <span class="theme-text-muted">Reason: <b class="theme-text-primary">${f.flagReason}</b></span>
+              <a href="moderation.html" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Review →</a>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function refreshDashboard() {
+      if (window.adminModals) {
+        window.adminModals.showToast('Platform telemetry refreshed successfully!', 'success');
+      }
+      renderDashboard();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderDashboard();
+      if (window.adminStore) {
+        window.adminStore.subscribe(renderDashboard);
+      }
+    });
+  </script>
+</body>
+</html>

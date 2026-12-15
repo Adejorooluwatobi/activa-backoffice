@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Groups Oversight — Activa Backoffice</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/activa_logo_mark.jpg">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {} }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/admin-custom.css">
+</head>
+<body class="h-full flex flex-col font-sans select-none overflow-hidden transition-colors duration-200">
+
+  <!-- Header -->
+  <div id="admin-header"></div>
+
+  <!-- Shell: Sidebar + Content -->
+  <div class="flex flex-1 overflow-hidden relative">
+    
+    <!-- Sidebar -->
+    <div id="admin-sidebar"></div>
+
+    <!-- Main Viewport -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-8">
+      <div class="max-w-7xl mx-auto space-y-6">
+        
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-6 border-slate-200 dark:border-slate-800">
+          <div>
+            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold uppercase tracking-wider mb-2">
+              <i class="fa-solid fa-people-roof"></i>
+              <span>Multi-Tenant Community Oversight</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold theme-text-primary tracking-tight">
+              Platform Groups Governance
+            </h1>
+            <p class="text-xs sm:text-sm theme-text-muted mt-1">
+              Verify official organizational chapters, monitor join policy enforcement, and audit syllabus distribution.
+            </p>
+          </div>
+
+          <div class="flex items-center space-x-3 shrink-0">
+            <span class="text-xs theme-text-muted">Total Organizations: <b class="theme-text-primary" id="totalGroupsBadge">34</b></span>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="theme-surface border rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            
+            <!-- Search -->
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="groupSearchInput" oninput="filterGroups()" placeholder="Search groups or creator..." 
+                     class="w-full pl-9 pr-4 py-2.5 theme-input rounded-xl text-xs placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition">
+            </div>
+
+            <!-- Category -->
+            <div>
+              <select id="groupCategoryFilter" onchange="filterGroups()" class="w-full px-3 py-2.5 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 transition">
+                <option value="all">All Categories</option>
+                <option value="Church & Ministry">Church & Ministry</option>
+                <option value="NGO & Non-Profit">NGO & Non-Profit</option>
+                <option value="Study Group">Study Group</option>
+              </select>
+            </div>
+
+            <!-- Status -->
+            <div>
+              <select id="groupStatusFilter" onchange="filterGroups()" class="w-full px-3 py-2.5 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 transition">
+                <option value="all">All Operational Statuses</option>
+                <option value="Active">Active Groups</option>
+                <option value="Suspended">Suspended / Frozen Groups</option>
+              </select>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Groups Table -->
+        <div class="theme-surface border rounded-3xl shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="theme-table-header border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider font-bold">
+                  <th class="py-3 px-4">Group & Category</th>
+                  <th class="py-3 px-4">Admin / Founder</th>
+                  <th class="py-3 px-4">Members</th>
+                  <th class="py-3 px-4">Lectures</th>
+                  <th class="py-3 px-4">Join Policy</th>
+                  <th class="py-3 px-4">Official Badge</th>
+                  <th class="py-3 px-4 text-right">Governance Actions</th>
+                </tr>
+              </thead>
+              <tbody id="groupsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <div id="admin-modals"></div>
+
+  <!-- Scripts -->
+  <script src="assets/js/admin-mockData.js"></script>
+  <script src="assets/js/admin-state.js"></script>
+  <script src="assets/js/admin-api.js"></script>
+  <script src="assets/js/admin-theme.js"></script>
+  <script src="assets/js/components/admin-header.js"></script>
+  <script src="assets/js/components/admin-sidebar.js"></script>
+  <script src="assets/js/components/admin-modals.js"></script>
+
+  <!-- Page Logic -->
+  <script>
+    function filterGroups() {
+      const search = document.getElementById('groupSearchInput').value.trim();
+      const cat = document.getElementById('groupCategoryFilter').value;
+      const status = document.getElementById('groupStatusFilter').value;
+
+      const groups = window.adminStore.getGroups(search, cat, status);
+      renderGroupsTable(groups);
+    }
+
+    function renderGroupsTable(groups) {
+      document.getElementById('totalGroupsBadge').innerText = groups.length;
+      const tbody = document.getElementById('groupsTableBody');
+
+      if (groups.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="text-center py-12 theme-text-muted">
+              <i class="fa-solid fa-people-roof text-2xl mb-2 block text-slate-400"></i>
+              No groups found matching filter criteria.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = groups.map(g => `
+        <tr class="theme-table-row transition">
+          
+          <!-- Group Name & Category -->
+          <td class="py-3.5 px-4">
+            <div class="space-y-1">
+              <div class="font-bold theme-text-primary text-xs flex items-center space-x-1.5">
+                <span>${g.name}</span>
+                ${g.isVerified ? '<i class="fa-solid fa-circle-check text-blue-500 text-xs" title="Verified Chapter"></i>' : ''}
+              </div>
+              <div class="text-[11px] theme-text-muted line-clamp-1">${g.description}</div>
+              <div class="flex items-center space-x-1 pt-0.5">
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold theme-text-muted">${g.category}</span>
+                ${g.topics.slice(0, 2).map(t => `<span class="text-[10px] text-indigo-500">#${t}</span>`).join(' ')}
+              </div>
+            </div>
+          </td>
+
+          <!-- Creator -->
+          <td class="py-3.5 px-4">
+            <div class="font-bold theme-text-primary text-xs">${g.creatorName}</div>
+            <div class="text-[11px] theme-text-muted font-mono">${g.creatorEmail}</div>
+          </td>
+
+          <!-- Members -->
+          <td class="py-3.5 px-4 font-bold theme-text-primary">
+            <div class="flex items-center space-x-1.5">
+              <i class="fa-solid fa-users text-slate-400 text-xs"></i>
+              <span>${g.membersCount}</span>
+            </div>
+          </td>
+
+          <!-- Lectures -->
+          <td class="py-3.5 px-4 font-bold theme-text-primary">
+            <div class="flex items-center space-x-1.5">
+              <i class="fa-solid fa-chalkboard text-slate-400 text-xs"></i>
+              <span>${g.lecturesCount}</span>
+            </div>
+          </td>
+
+          <!-- Policy -->
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-1 rounded-xl text-[10px] font-bold ${g.joinPolicy === 'Open' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'}">
+              ${g.joinPolicy}
+            </span>
+          </td>
+
+          <!-- Verified Toggle -->
+          <td class="py-3.5 px-4">
+            <button onclick="handleVerifyToggle('${g.id}', '${g.name}')" 
+                    class="px-2.5 py-1 rounded-xl text-xs font-semibold transition ${g.isVerified ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30' : 'theme-surface border theme-text-muted hover:border-slate-400'}">
+              <i class="fa-solid ${g.isVerified ? 'fa-badge-check text-blue-500' : 'fa-certificate'} mr-1"></i>
+              <span>${g.isVerified ? 'Verified' : 'Verify'}</span>
+            </button>
+          </td>
+
+          <!-- Governance Actions -->
+          <td class="py-3.5 px-4 text-right">
+            <div class="flex items-center justify-end space-x-2">
+              <button onclick="handleSuspendToggle('${g.id}', '${g.name}', '${g.status}')" 
+                      class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition hover-lift ${g.status === 'Active' ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-500/20' : 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'}">
+                <i class="fa-solid ${g.status === 'Active' ? 'fa-pause' : 'fa-play'} mr-1 text-[10px]"></i>
+                <span>${g.status === 'Active' ? 'Freeze' : 'Resume'}</span>
+              </button>
+            </div>
+          </td>
+
+        </tr>
+      `).join('');
+    }
+
+    function handleVerifyToggle(groupId, name) {
+      window.adminStore.toggleGroupVerified(groupId);
+      window.adminModals.showToast(`Updated verification status for ${name}`, 'info');
+      filterGroups();
+    }
+
+    function handleSuspendToggle(groupId, name, status) {
+      const action = status === 'Active' ? 'Freeze/Suspend' : 'Reactivate';
+      if (confirm(`${action} group "${name}"?`)) {
+        window.adminStore.toggleGroupSuspended(groupId);
+        window.adminModals.showToast(`${action} performed on ${name}`, 'success');
+        filterGroups();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      filterGroups();
+      if (window.adminStore) {
+        window.adminStore.subscribe(filterGroups);
+      }
+    });
+  </script>
+</body>
+</html>

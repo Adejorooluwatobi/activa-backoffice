@@ -1,0 +1,281 @@
+<!-- Desktop Sidebar -->
+<aside id="desktopAdminSidebar" 
+       class="border-r theme-sidebar flex flex-col justify-between hidden md:flex shrink-0 transition-all duration-300 h-full overflow-hidden"
+       [ngClass]="sidebar.isCollapsed() ? 'w-18' : 'w-64'">
+  
+  <div class="p-3 flex-1 overflow-y-auto min-h-0" [ngClass]="sidebar.isCollapsed() ? 'space-y-4 text-center' : 'space-y-5'">
+    
+    <!-- Dock Controls -->
+    <div class="flex items-center mb-1" [ngClass]="sidebar.isCollapsed() ? 'justify-center' : 'justify-between px-2'">
+      @if (!sidebar.isCollapsed()) {
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">SuperAdmin Rail</span>
+      }
+      
+      <button (click)="sidebar.toggle()" 
+              class="p-1.5 rounded-xl theme-surface border hover:border-slate-400 dark:hover:border-slate-600 theme-text-primary transition hover-lift"
+              [title]="sidebar.isCollapsed() ? 'Expand Sidebar (Ctrl+B)' : 'Collapse to Mini-Rail (Ctrl+B)'">
+        <i class="fa-solid text-xs" [ngClass]="sidebar.isCollapsed() ? 'fa-angles-right text-purple-500' : 'fa-angles-left text-slate-400'"></i>
+      </button>
+    </div>
+
+    <!-- Navigation List -->
+    <nav class="space-y-4">
+      
+      <!-- 1. Overview -->
+      <div class="space-y-1">
+        @if (!sidebar.isCollapsed()) {
+          <div class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Overview</div>
+        } @else {
+          <div class="h-px bg-slate-200 dark:bg-slate-800 my-2"></div>
+        }
+        
+        <a routerLink="/dashboard" routerLinkActive="bg-purple-600/15 text-purple-600 dark:text-purple-300 border border-purple-500/30 font-bold"
+           [title]="sidebar.isCollapsed() ? 'Platform Dashboard' : ''"
+           class="flex items-center transition hover-lift"
+           [ngClass]="sidebar.isCollapsed() ? 'w-11 h-11 mx-auto justify-center rounded-2xl theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800' : 'w-full justify-between px-3 py-2 rounded-xl text-xs font-semibold theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'">
+          <div class="flex items-center space-x-3 truncate">
+            <i class="fa-solid fa-chart-pie w-4 text-center text-blue-500"></i>
+            @if (!sidebar.isCollapsed()) { <span class="truncate">Dashboard</span> }
+          </div>
+        </a>
+      </div>
+
+      <!-- 2. Platform Governance -->
+      <div class="space-y-1">
+        @if (!sidebar.isCollapsed()) {
+          <div class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Platform Governance</div>
+        } @else {
+          <div class="h-px bg-slate-200 dark:bg-slate-800 my-2"></div>
+        }
+
+        <!-- Users -->
+        <a routerLink="/users" routerLinkActive="bg-purple-600/15 text-purple-600 dark:text-purple-300 border border-purple-500/30 font-bold"
+           [title]="sidebar.isCollapsed() ? 'User Directory' : ''"
+           class="flex items-center transition hover-lift relative"
+           [ngClass]="sidebar.isCollapsed() ? 'w-11 h-11 mx-auto justify-center rounded-2xl theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800' : 'w-full justify-between px-3 py-2 rounded-xl text-xs font-semibold theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'">
+          <div class="flex items-center space-x-3 truncate">
+            <i class="fa-solid fa-users-gear w-4 text-center text-indigo-500"></i>
+            @if (!sidebar.isCollapsed()) { <span class="truncate">User Directory</span> }
+          </div>
+          @if (!sidebar.isCollapsed()) {
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              {{ backoffice.users().length }}
+            </span>
+          }
+        </a>
+
+        <!-- Groups -->
+        <a routerLink="/groups" routerLinkActive="bg-blue-600/10 text-blue-600 dark:text-blue-300 border border-blue-500/30 font-bold"
+           [title]="sidebar.isCollapsed() ? 'Communities' : ''"
+           class="flex items-center transition hover-lift"
+           [ngClass]="sidebar.isCollapsed() ? 'w-11 h-11 mx-auto justify-center rounded-2xl theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800' : 'w-full justify-between px-3 py-2 rounded-xl text-xs font-semibold theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'">
+          <div class="flex items-center space-x-3 truncate">
+            <i class="fa-solid fa-people-roof w-4 text-center text-emerald-500"></i>
+            @if (!sidebar.isCollapsed()) { <span class="truncate">Communities</span> }
+          </div>
+          @if (!sidebar.isCollapsed()) {
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              {{ backoffice.groups().length }}
+            </span>
+          }
+        </a>
+
+        <!-- Chat & Media Oversight -->
+        <a routerLink="/messaging" routerLinkActive="bg-blue-600/10 text-blue-600 dark:text-blue-300 border border-blue-500/30 font-bold"
+           [title]="sidebar.isCollapsed() ? 'Chat & Media Oversight' : ''"
+           class="flex items-center transition hover-lift"
+           [ngClass]="sidebar.isCollapsed() ? 'w-11 h-11 mx-auto justify-center rounded-2xl theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800' : 'w-full justify-between px-3 py-2 rounded-xl text-xs font-semibold theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'">
+          <div class="flex items-center space-x-3 truncate">
+            <i class="fa-solid fa-comments w-4 text-center text-sky-500"></i>
+            @if (!sidebar.isCollapsed()) { <span class="truncate">Chat &amp; Media Oversight</span> }
+          </div>
+          @if (!sidebar.isCollapsed() && backoffice.chatMessages().length > 0) {
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-blue-600/10 text-blue-600 dark:text-blue-400">
+              {{ backoffice.chatMessages().length }}
+            </span>
+          }
+        </a>
+
+        <!-- Trends & #Hashtags -->
+        <a routerLink="/trends" routerLinkActive="bg-blue-600/10 text-blue-600 dark:text-blue-300 border border-blue-500/30 font-bold"
+           [title]="sidebar.isCollapsed() ? 'Trends & #Hashtags' : ''"
+           class="flex items-center transition hover-lift"
+           [ngClass]="sidebar.isCollapsed() ? 'w-11 h-11 mx-auto justify-center rounded-2xl theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800' : 'w-full justify-between px-3 py-2 rounded-xl text-xs font-semibold theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'">
+          <div class="flex items-center space-x-3 truncate">
+            <i class="fa-solid fa-hashtag w-4 text-center text-indigo-500"></i>
+            @if (!sidebar.isCollapsed()) { <span class="truncate">Trends &amp; #Hashtags</span> }
+          </div>
+        </a>
+      </div>
+
+      <!-- 3. Trust & Safety -->
+      <div class="space-y-1">
+        @if (!sidebar.isCollapsed()) {
+          <div class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Trust & Safety</div>
+        } @else {
+          <div class="h-px bg-slate-200 dark:bg-slate-800 my-2"></div>
+        }
+
+        <!-- Moderation -->
+        <a routerLink="/moderation" routerLinkActive="bg-purple-600/15 text-purple-600 dark:text-purple-300 border border-purple-500/30 font-bold"
+           [title]="sidebar.isCollapsed() ? 'Moderation Queue' : ''"
+           class="flex items-center transition hover-lift relative"
+           [ngClass]="sidebar.isCollapsed() ? 'w-11 h-11 mx-auto justify-center rounded-2xl theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800' : 'w-full justify-between px-3 py-2 rounded-xl text-xs font-semibold theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'">
+          <div class="flex items-center space-x-3 truncate">
+            <i class="fa-solid fa-shield-halved w-4 text-center text-rose-500"></i>
+            @if (!sidebar.isCollapsed()) { <span class="truncate">Moderation Queue</span> }
+          </div>
+          @if (backoffice.pendingModerationCount() > 0) {
+            @if (!sidebar.isCollapsed()) {
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-rose-500 text-white">
+                {{ backoffice.pendingModerationCount() }}
+              </span>
+            } @else {
+              <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+            }
+          }
+        </a>
+      </div>
+
+      <!-- 4. Onboarding Engine -->
+      <div class="space-y-1">
+        @if (!sidebar.isCollapsed()) {
+          <div class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Onboarding Engine</div>
+        } @else {
+          <div class="h-px bg-slate-200 dark:bg-slate-800 my-2"></div>
+        }
+
+        <!-- Surveys -->
+        <a routerLink="/surveys" routerLinkActive="bg-purple-600/15 text-purple-600 dark:text-purple-300 border border-purple-500/30 font-bold"
+           [title]="sidebar.isCollapsed() ? 'Survey & Taxonomy Studio' : ''"
+           class="flex items-center transition hover-lift"
+           [ngClass]="sidebar.isCollapsed() ? 'w-11 h-11 mx-auto justify-center rounded-2xl theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800' : 'w-full justify-between px-3 py-2 rounded-xl text-xs font-semibold theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'">
+          <div class="flex items-center space-x-3 truncate">
+            <i class="fa-solid fa-clipboard-question w-4 text-center text-amber-500"></i>
+            @if (!sidebar.isCollapsed()) { <span class="truncate">Survey & Tags</span> }
+          </div>
+        </a>
+      </div>
+
+      <!-- 5. Compliance & System -->
+      <div class="space-y-1">
+        @if (!sidebar.isCollapsed()) {
+          <div class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Compliance & System</div>
+        } @else {
+          <div class="h-px bg-slate-200 dark:bg-slate-800 my-2"></div>
+        }
+
+        <!-- Audit Logs -->
+        <a routerLink="/audit-logs" routerLinkActive="bg-purple-600/15 text-purple-600 dark:text-purple-300 border border-purple-500/30 font-bold"
+           [title]="sidebar.isCollapsed() ? 'Security Audit Logs' : ''"
+           class="flex items-center transition hover-lift"
+           [ngClass]="sidebar.isCollapsed() ? 'w-11 h-11 mx-auto justify-center rounded-2xl theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800' : 'w-full justify-between px-3 py-2 rounded-xl text-xs font-semibold theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'">
+          <div class="flex items-center space-x-3 truncate">
+            <i class="fa-solid fa-list-check w-4 text-center text-cyan-500"></i>
+            @if (!sidebar.isCollapsed()) { <span class="truncate">Audit Logs</span> }
+          </div>
+        </a>
+
+        <!-- Settings -->
+        <a routerLink="/settings" routerLinkActive="bg-purple-600/15 text-purple-600 dark:text-purple-300 border border-purple-500/30 font-bold"
+           [title]="sidebar.isCollapsed() ? 'System Settings' : ''"
+           class="flex items-center transition hover-lift"
+           [ngClass]="sidebar.isCollapsed() ? 'w-11 h-11 mx-auto justify-center rounded-2xl theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800' : 'w-full justify-between px-3 py-2 rounded-xl text-xs font-semibold theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'">
+          <div class="flex items-center space-x-3 truncate">
+            <i class="fa-solid fa-sliders w-4 text-center text-slate-400"></i>
+            @if (!sidebar.isCollapsed()) { <span class="truncate">Settings</span> }
+          </div>
+        </a>
+      </div>
+
+    </nav>
+  </div>
+
+  <!-- Footer / Frontend Link -->
+  <div class="p-3 border-t border-slate-200 dark:border-slate-800 shrink-0">
+    @if (!sidebar.isCollapsed()) {
+      <a href="../../Activa-frontend/lecture.html" target="_blank"
+         class="w-full flex items-center justify-between p-2.5 rounded-xl bg-gradient-to-r from-blue-600/10 to-indigo-600/10 hover:from-blue-600/20 hover:to-indigo-600/20 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-bold transition hover-lift">
+        <span class="flex items-center space-x-2">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>User Portal</span>
+        </span>
+        <span class="text-[10px] uppercase font-mono">Client ↗</span>
+      </a>
+    } @else {
+      <a href="../../Activa-frontend/lecture.html" target="_blank" title="Open User Portal"
+         class="w-11 h-11 mx-auto flex items-center justify-center rounded-xl bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 transition hover-lift">
+        <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+      </a>
+    }
+  </div>
+
+</aside>
+
+<!-- Mobile Off-Canvas Drawer -->
+@if (sidebar.isMobileDrawerOpen()) {
+  <div id="adminMobileDrawerOverlay" class="fixed inset-0 z-50 md:hidden">
+    <div (click)="sidebar.closeMobile()" 
+         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity duration-200"></div>
+    
+    <div class="fixed inset-y-0 left-0 w-72 max-w-[80vw] theme-sidebar shadow-2xl flex flex-col justify-between animate-fade-in">
+      <div class="p-4 space-y-4 overflow-y-auto">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-center space-x-2">
+            <img src="assets/images/activa_logo_mark.jpg" class="w-8 h-8 rounded-lg object-cover">
+            <span class="font-extrabold text-base theme-text-primary">Activa Backoffice</span>
+          </div>
+          <button (click)="sidebar.closeMobile()" class="p-2 theme-text-muted">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+
+        <nav class="space-y-3">
+          <a routerLink="/dashboard" (click)="sidebar.closeMobile()" class="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-semibold theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i class="fa-solid fa-chart-pie text-blue-500"></i>
+            <span>Dashboard</span>
+          </a>
+          <a routerLink="/users" (click)="sidebar.closeMobile()" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800">
+            <span class="flex items-center space-x-3">
+              <i class="fa-solid fa-users-gear text-indigo-500"></i>
+              <span>User Directory</span>
+            </span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-200 dark:bg-slate-800">{{ backoffice.users().length }}</span>
+          </a>
+          <a routerLink="/groups" (click)="sidebar.closeMobile()" class="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-semibold theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i class="fa-solid fa-people-roof text-emerald-500"></i>
+            <span>Groups Oversight</span>
+          </a>
+          <a routerLink="/moderation" (click)="sidebar.closeMobile()" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800">
+            <span class="flex items-center space-x-3">
+              <i class="fa-solid fa-shield-halved text-rose-500"></i>
+              <span>Moderation Queue</span>
+            </span>
+            @if (backoffice.pendingModerationCount() > 0) {
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-rose-500 text-white">{{ backoffice.pendingModerationCount() }}</span>
+            }
+          </a>
+          <a routerLink="/surveys" (click)="sidebar.closeMobile()" class="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-semibold theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i class="fa-solid fa-clipboard-question text-amber-500"></i>
+            <span>Survey & Tags</span>
+          </a>
+          <a routerLink="/audit-logs" (click)="sidebar.closeMobile()" class="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-semibold theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i class="fa-solid fa-list-check text-cyan-500"></i>
+            <span>Audit Logs</span>
+          </a>
+          <a routerLink="/settings" (click)="sidebar.closeMobile()" class="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-semibold theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i class="fa-solid fa-sliders text-slate-400"></i>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+        <a href="../../Activa-frontend/lecture.html" target="_blank" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 text-white text-xs font-bold flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>Launch User Portal</span>
+        </a>
+      </div>
+    </div>
+  </div>
+}

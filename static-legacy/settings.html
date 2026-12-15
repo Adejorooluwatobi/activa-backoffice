@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Platform Settings — Activa Backoffice</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/activa_logo_mark.jpg">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {} }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/admin-custom.css">
+</head>
+<body class="h-full flex flex-col font-sans select-none overflow-hidden transition-colors duration-200">
+
+  <!-- Header -->
+  <div id="admin-header"></div>
+
+  <!-- Shell: Sidebar + Content -->
+  <div class="flex flex-1 overflow-hidden relative">
+    
+    <!-- Sidebar -->
+    <div id="admin-sidebar"></div>
+
+    <!-- Main Viewport -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-8">
+      <div class="max-w-4xl mx-auto space-y-8">
+        
+        <!-- Header -->
+        <div class="border-b pb-6 border-slate-200 dark:border-slate-800">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/30 text-xs font-bold uppercase tracking-wider mb-2">
+            <i class="fa-solid fa-sliders"></i>
+            <span>System Configuration</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold theme-text-primary tracking-tight">
+            Platform Rules & Engine Settings
+          </h1>
+          <p class="text-xs sm:text-sm theme-text-muted mt-1">
+            Configure reputation point algorithms, backend API endpoints, and platform maintenance status.
+          </p>
+        </div>
+
+        <!-- Section 1: API Environment & Backend Connection -->
+        <div class="theme-surface border rounded-3xl p-6 shadow-sm space-y-6">
+          <div class="flex items-center justify-between border-b pb-4 border-slate-100 dark:border-slate-800">
+            <div>
+              <h3 class="text-sm font-extrabold theme-text-primary">Backend API Connection</h3>
+              <p class="text-xs theme-text-muted">Target ASP.NET Core Web API or operate on simulated in-memory storage</p>
+            </div>
+            <div id="apiStatusPill" class="px-2.5 py-1 rounded-full text-xs font-bold flex items-center space-x-1.5 bg-amber-500/10 text-amber-600">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span id="apiStatusText">Mock Store Mode</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+            <!-- Live API Toggle -->
+            <div class="p-4 rounded-2xl theme-surface-subtle border flex items-center justify-between">
+              <div>
+                <div class="font-bold theme-text-primary text-xs">Enable Live ASP.NET Core API</div>
+                <div class="text-[11px] theme-text-muted">Route requests to running backend controllers</div>
+              </div>
+              <input type="checkbox" id="useLiveApiToggle" onchange="toggleLiveApi(this.checked)" class="w-5 h-5 text-indigo-600 rounded">
+            </div>
+
+            <!-- Endpoint URL -->
+            <div class="p-4 rounded-2xl theme-surface-subtle border space-y-1">
+              <label class="block text-[11px] font-bold theme-text-primary">API Base URL</label>
+              <div class="flex items-center space-x-2">
+                <input type="text" id="apiUrlInput" value="http://localhost:5000" class="flex-1 px-3 py-1.5 theme-input rounded-xl text-xs font-mono">
+                <button onclick="testApiConnection()" class="px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-500 transition">
+                  Ping
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- JWT Token -->
+          <div class="space-y-1.5">
+            <label class="text-[11px] font-bold theme-text-primary">SuperAdmin JWT Bearer Token (Optional)</label>
+            <input type="password" id="jwtTokenInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." 
+                   class="w-full px-3 py-2 theme-input rounded-xl text-xs font-mono">
+            <p class="text-[10px] theme-text-muted">Injected automatically into headers for authorized <code class="font-mono text-[9px]">[Authorize(Roles="SuperAdmin")]</code> endpoints.</p>
+          </div>
+        </div>
+
+        <!-- Section 2: BRD Reputation Engine Weightings -->
+        <div class="theme-surface border rounded-3xl p-6 shadow-sm space-y-6">
+          <div class="flex items-center justify-between border-b pb-4 border-slate-100 dark:border-slate-800">
+            <div>
+              <h3 class="text-sm font-extrabold theme-text-primary">Reputation Engine Point Multipliers</h3>
+              <p class="text-xs theme-text-muted">Scoring formulas rewarding quality participation and peer-voted solutions</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-600 text-xs font-bold">
+              BRD Gamification
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            
+            <div class="p-4 rounded-2xl theme-surface-subtle border space-y-2">
+              <div class="text-[11px] font-bold theme-text-muted">Accepted Answer Reward</div>
+              <div class="flex items-center space-x-2">
+                <input type="number" id="repAccepted" value="15" class="w-20 px-3 py-1.5 theme-input rounded-xl text-xs font-bold">
+                <span class="text-xs font-bold text-emerald-500">+15 pts</span>
+              </div>
+              <p class="text-[10px] theme-text-muted">Credited to author when response is verified by questioner.</p>
+            </div>
+
+            <div class="p-4 rounded-2xl theme-surface-subtle border space-y-2">
+              <div class="text-[11px] font-bold theme-text-muted">Upvote Received</div>
+              <div class="flex items-center space-x-2">
+                <input type="number" id="repUpvote" value="10" class="w-20 px-3 py-1.5 theme-input rounded-xl text-xs font-bold">
+                <span class="text-xs font-bold text-blue-500">+10 pts</span>
+              </div>
+              <p class="text-[10px] theme-text-muted">Awarded per positive community vote.</p>
+            </div>
+
+            <div class="p-4 rounded-2xl theme-surface-subtle border space-y-2">
+              <div class="text-[11px] font-bold theme-text-muted">Question Submission</div>
+              <div class="flex items-center space-x-2">
+                <input type="number" id="repQuestion" value="5" class="w-20 px-3 py-1.5 theme-input rounded-xl text-xs font-bold">
+                <span class="text-xs font-bold text-amber-500">+5 pts</span>
+              </div>
+              <p class="text-[10px] theme-text-muted">Awarded for asking thoughtful study questions.</p>
+            </div>
+
+            <div class="p-4 rounded-2xl theme-surface-subtle border space-y-2">
+              <div class="text-[11px] font-bold theme-text-muted">Answer Submission</div>
+              <div class="flex items-center space-x-2">
+                <input type="number" id="repAnswer" value="2" class="w-20 px-3 py-1.5 theme-input rounded-xl text-xs font-bold">
+                <span class="text-xs font-bold text-purple-500">+2 pts</span>
+              </div>
+              <p class="text-[10px] theme-text-muted">Initial credit upon answering.</p>
+            </div>
+
+            <div class="p-4 rounded-2xl theme-surface-subtle border space-y-2">
+              <div class="text-[11px] font-bold theme-text-muted">Downvote Penalty</div>
+              <div class="flex items-center space-x-2">
+                <input type="number" id="repDownvote" value="2" class="w-20 px-3 py-1.5 theme-input rounded-xl text-xs font-bold">
+                <span class="text-xs font-bold text-rose-500">-2 pts</span>
+              </div>
+              <p class="text-[10px] theme-text-muted">Subtracted for low quality or irrelevant posts.</p>
+            </div>
+
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button onclick="saveReputationRules()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold shadow-md transition hover-lift">
+              Save Reputation Rules
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 3: Data Management & State Reset -->
+        <div class="theme-surface border rounded-3xl p-6 shadow-sm space-y-4">
+          <h3 class="text-sm font-extrabold text-rose-500 border-b pb-3 border-slate-100 dark:border-slate-800">
+            Administrative Maintenance & Demo Reset
+          </h3>
+          <p class="text-xs theme-text-muted">
+            If you wish to test fresh sign-ups, wipe bans, or reset all platform telemetry back to official seed benchmarks:
+          </p>
+          <div class="flex items-center space-x-3 pt-2">
+            <button onclick="handleResetState()" class="px-4 py-2 bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 border border-rose-500/20 rounded-xl text-xs font-bold transition hover-lift">
+              <i class="fa-solid fa-rotate-left mr-1.5"></i>
+              <span>Reset State to Initial Defaults</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <div id="admin-modals"></div>
+
+  <!-- Scripts -->
+  <script src="assets/js/admin-mockData.js"></script>
+  <script src="assets/js/admin-state.js"></script>
+  <script src="assets/js/admin-api.js"></script>
+  <script src="assets/js/admin-theme.js"></script>
+  <script src="assets/js/components/admin-header.js"></script>
+  <script src="assets/js/components/admin-sidebar.js"></script>
+  <script src="assets/js/components/admin-modals.js"></script>
+
+  <!-- Page Logic -->
+  <script>
+    function loadSettings() {
+      const s = window.adminStore.getSettings();
+      document.getElementById('useLiveApiToggle').checked = !!s.useLiveApi;
+      document.getElementById('apiUrlInput').value = s.apiUrl || 'http://localhost:5000';
+      updateStatusPill(s.useLiveApi);
+
+      if (s.reputationWeights) {
+        document.getElementById('repAccepted').value = s.reputationWeights.answerAccepted;
+        document.getElementById('repUpvote').value = s.reputationWeights.upvoteReceived;
+        document.getElementById('repQuestion').value = s.reputationWeights.questionAsked;
+        document.getElementById('repAnswer').value = s.reputationWeights.answerSubmitted;
+        document.getElementById('repDownvote').value = s.reputationWeights.downvotePenalty;
+      }
+    }
+
+    function updateStatusPill(isLive) {
+      const pill = document.getElementById('apiStatusPill');
+      const text = document.getElementById('apiStatusText');
+      if (isLive) {
+        pill.className = 'px-2.5 py-1 rounded-full text-xs font-bold flex items-center space-x-1.5 bg-emerald-500/10 text-emerald-600';
+        text.innerText = 'Live API Mode';
+      } else {
+        pill.className = 'px-2.5 py-1 rounded-full text-xs font-bold flex items-center space-x-1.5 bg-amber-500/10 text-amber-600';
+        text.innerText = 'Mock Store Mode';
+      }
+    }
+
+    function toggleLiveApi(checked) {
+      window.adminStore.updateSettings({ useLiveApi: checked });
+      updateStatusPill(checked);
+      window.adminModals.showToast(`Switched to ${checked ? 'Live ASP.NET API' : 'Simulated Mock Store'}`, 'info');
+    }
+
+    async function testApiConnection() {
+      const url = document.getElementById('apiUrlInput').value.trim();
+      window.adminStore.updateSettings({ apiUrl: url });
+      window.adminModals.showToast('Testing connection to ' + url + '...', 'info');
+
+      const ok = await window.adminApi.testConnection();
+      if (ok) {
+        window.adminModals.showToast('Successfully connected to ASP.NET Core API!', 'success');
+      } else {
+        window.adminModals.showToast('Cannot connect to ' + url + '. Is Activa.Api running?', 'error');
+      }
+    }
+
+    function saveReputationRules() {
+      const weights = {
+        answerAccepted: Number(document.getElementById('repAccepted').value),
+        upvoteReceived: Number(document.getElementById('repUpvote').value),
+        questionAsked: Number(document.getElementById('repQuestion').value),
+        answerSubmitted: Number(document.getElementById('repAnswer').value),
+        downvotePenalty: Number(document.getElementById('repDownvote').value)
+      };
+
+      window.adminStore.updateSettings({ reputationWeights: weights });
+      window.adminModals.showToast('Saved reputation scoring multipliers!', 'success');
+    }
+
+    function handleResetState() {
+      if (confirm('Are you sure you want to reset all backoffice data to factory defaults?')) {
+        window.adminStore.resetToDefaults();
+        window.adminModals.showToast('Backoffice state reset to defaults.', 'success');
+        setTimeout(() => window.location.reload(), 500);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSettings();
+    });
+  </script>
+</body>
+</html>

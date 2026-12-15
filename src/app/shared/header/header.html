@@ -1,0 +1,136 @@
+<header class="h-16 theme-header border-b px-4 sm:px-6 flex items-center justify-between sticky top-0 z-40 shrink-0 backdrop-blur-md transition-colors duration-200" (click)="isDropdownOpen.set(false)">
+  
+  <!-- Left: Sidebar Toggle + Brand Identity -->
+  <div class="flex items-center space-x-3 sm:space-x-4 shrink-0">
+    <button (click)="sidebar.toggle(); $event.stopPropagation()" 
+            class="p-2 rounded-xl theme-surface border hover:border-slate-400 dark:hover:border-slate-600 theme-text-primary transition flex items-center justify-center hover-lift"
+            title="Toggle Sidebar (Ctrl+B)">
+      <i class="fa-solid fa-bars text-xs sm:text-sm"></i>
+    </button>
+
+    <a routerLink="/dashboard" class="flex items-center space-x-2.5 group">
+      <div class="relative shrink-0">
+        <img src="assets/images/activa_logo_mark.jpg" alt="Activa Logo" 
+             class="w-9 h-9 rounded-xl object-cover ring-2 ring-purple-500/50 shadow-md group-hover:scale-105 transition duration-200">
+        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-purple-500 border-2 border-white dark:border-[#0f172a] rounded-full"></span>
+      </div>
+      <div class="leading-tight">
+        <div class="flex items-center space-x-2">
+          <span class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-white dark:via-indigo-200 dark:to-purple-300 bg-clip-text text-transparent">Activa</span>
+          <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 flex items-center space-x-1">
+            <i class="fa-solid fa-shield-halved text-[9px]"></i>
+            <span>Backoffice</span>
+          </span>
+        </div>
+        <p class="text-[10px] text-slate-500 dark:text-slate-400 tracking-tight font-medium hidden sm:block">Platform Governance & System Administration</p>
+      </div>
+    </a>
+  </div>
+
+  <!-- Center: Search Input -->
+  <div class="hidden md:flex items-center flex-1 max-w-md mx-6">
+    <div class="relative w-full">
+      <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+      <input type="text" placeholder="Search users, groups, audit logs... (Ctrl+K)" 
+             class="w-full pl-9 pr-14 py-2 theme-input rounded-xl text-xs placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition">
+      <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md border border-slate-200 dark:border-slate-700 font-mono">Ctrl+K</span>
+    </div>
+  </div>
+
+  <!-- Right: Environment Switcher + Moderation Alerts + Theme + Profile -->
+  <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
+    
+    <!-- Environment Indicator -->
+    <a routerLink="/settings" 
+       class="hidden sm:inline-flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition hover-lift"
+       [ngClass]="backoffice.settings().useLiveApi ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30'"
+       title="API Engine Configuration">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      <span>PostgreSQL Live</span>
+    </a>
+
+    <!-- Moderation Queue Alert Bell -->
+    <a routerLink="/moderation" 
+       class="p-2 rounded-xl theme-surface hover:border-slate-400 dark:hover:border-slate-600 border theme-text-primary transition flex items-center justify-center hover-lift relative"
+       title="Pending Moderation Queue">
+      <i class="fa-solid fa-bell text-xs text-slate-500 dark:text-slate-400"></i>
+      @if (backoffice.pendingModerationCount() > 0) {
+        <span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center shadow-sm">
+          {{ backoffice.pendingModerationCount() }}
+        </span>
+      }
+    </a>
+
+    <!-- Theme Toggle -->
+    <button (click)="theme.toggle()" 
+            class="p-2 rounded-xl theme-surface hover:border-slate-400 dark:hover:border-slate-600 transition flex items-center justify-center border hover-lift"
+            title="Toggle Light / Dark Mode">
+      @if (theme.isDark()) {
+        <i class="fa-solid fa-sun text-xs sm:text-sm text-amber-400"></i>
+      } @else {
+        <i class="fa-solid fa-moon text-xs sm:text-sm text-slate-500"></i>
+      }
+    </button>
+
+    <!-- SuperAdmin User Menu -->
+    <div class="relative">
+      <button (click)="toggleProfileMenu($event)" 
+              class="flex items-center space-x-2 p-1 pl-2 rounded-xl theme-surface-subtle hover:border-slate-400 dark:hover:border-slate-600 border transition hover-lift">
+        <div class="text-right hidden lg:block leading-tight">
+          <div class="text-xs font-bold theme-text-primary">{{ auth.currentAdmin()?.name || 'Administrator' }}</div>
+          <div class="text-[10px] text-purple-600 dark:text-purple-400 font-semibold">{{ auth.currentAdmin()?.role || 'SuperAdmin' }}</div>
+        </div>
+        <img [src]="auth.currentAdmin()?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'" 
+             alt="Admin Avatar" class="w-8 h-8 rounded-lg object-cover ring-1 ring-purple-500/40">
+        <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 mr-1 hidden sm:inline"></i>
+      </button>
+
+      <!-- Dropdown Menu -->
+      @if (isDropdownOpen()) {
+        <div class="absolute right-0 mt-2 w-64 theme-surface rounded-2xl shadow-2xl p-2 z-50 border border-slate-200 dark:border-slate-800 animate-fade-in"
+             (click)="$event.stopPropagation()">
+          <div class="p-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="text-xs font-bold theme-text-primary">{{ auth.currentAdmin()?.name || 'Administrator' }}</div>
+            <div class="text-[11px] theme-text-muted truncate">{{ auth.currentAdmin()?.email || 'admin@activa.org' }}</div>
+            <div class="mt-2 inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-600 dark:text-purple-400 text-[10px] font-bold">
+              <i class="fa-solid fa-crown text-[9px]"></i>
+              <span>Global {{ auth.currentAdmin()?.role || 'SuperAdmin' }}</span>
+            </div>
+          </div>
+
+          <div class="py-1 space-y-0.5">
+            <a href="../../Activa-frontend/lecture.html" target="_blank" 
+               class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold theme-text-primary flex items-center justify-between transition">
+              <span class="flex items-center space-x-2">
+                <i class="fa-solid fa-arrow-up-right-from-square text-indigo-500"></i>
+                <span>Open User Portal</span>
+              </span>
+              <span class="text-[10px] text-slate-400">Frontend ↗</span>
+            </a>
+            <a routerLink="/settings" (click)="isDropdownOpen.set(false)"
+               class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold theme-text-primary flex items-center space-x-2 transition">
+              <i class="fa-solid fa-gear text-slate-400"></i>
+              <span>System Settings</span>
+            </a>
+          </div>
+
+          <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
+
+          <button (click)="resetState()" 
+                  class="w-full text-left px-3 py-2 rounded-xl hover:bg-amber-50 dark:hover:bg-amber-950/40 text-amber-600 dark:text-amber-400 text-xs font-semibold flex items-center space-x-2 transition">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>Reset Demo State</span>
+          </button>
+
+          <button (click)="logout()" 
+                  class="w-full text-left px-3 py-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 text-xs font-semibold flex items-center space-x-2 transition">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span>Sign Out & Lock Console</span>
+          </button>
+        </div>
+      }
+    </div>
+
+  </div>
+
+</header>

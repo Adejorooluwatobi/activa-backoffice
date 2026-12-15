@@ -1,0 +1,246 @@
+/* Activa System Admin Backoffice — Enterprise Design System */
+
+:root {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --activa-blue: #1d4ed8;
+  --activa-indigo: #6366f1;
+  --activa-purple: #7c3aed;
+  --activa-orange: #f97316;
+  --activa-amber: #fbbf24;
+  --activa-emerald: #10b981;
+  --activa-rose: #f43f5e;
+}
+
+body {
+  font-family: var(--font-sans);
+  transition: background-color 0.2s ease, color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+}
+
+/* Light Mode Defaults */
+html:not(.dark) body {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+html:not(.dark) .theme-surface {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+}
+
+html:not(.dark) .theme-surface-subtle {
+  background-color: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+html:not(.dark) .theme-header {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-color: #e2e8f0;
+}
+
+html:not(.dark) .theme-sidebar {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+}
+
+html:not(.dark) .theme-text-primary {
+  color: #0f172a;
+}
+
+html:not(.dark) .theme-text-muted {
+  color: #64748b;
+}
+
+html:not(.dark) .theme-input {
+  background-color: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+html:not(.dark) .theme-input:focus {
+  border-color: #6366f1;
+}
+
+html:not(.dark) .theme-table-header {
+  background-color: #f8fafc;
+  color: #475569;
+}
+
+html:not(.dark) .theme-table-row:hover {
+  background-color: #f8fafc;
+}
+
+/* Dark Mode Defaults */
+html.dark body {
+  background-color: #0b1120;
+  color: #f8fafc;
+}
+
+html.dark .theme-surface {
+  background-color: #0f172a;
+  border-color: #1e293b;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+}
+
+html.dark .theme-surface-subtle {
+  background-color: #0b1120;
+  border-color: #1e293b;
+}
+
+html.dark .theme-header {
+  background-color: rgba(15, 23, 42, 0.95);
+  border-color: #1e293b;
+}
+
+html.dark .theme-sidebar {
+  background-color: #0f172a;
+  border-color: #1e293b;
+}
+
+html.dark .theme-text-primary {
+  color: #f8fafc;
+}
+
+html.dark .theme-text-muted {
+  color: #94a3b8;
+}
+
+html.dark .theme-input {
+  background-color: #0b1120;
+  border-color: #1e293b;
+  color: #f8fafc;
+}
+
+html.dark .theme-input:focus {
+  border-color: #6366f1;
+}
+
+html.dark .theme-table-header {
+  background-color: #0b1120;
+  color: #94a3b8;
+}
+
+html.dark .theme-table-row:hover {
+  background-color: rgba(30, 41, 59, 0.5);
+}
+
+/* Custom Scrollbars */
+.w-18 {
+  width: 4.5rem;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html:not(.dark) ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.4);
+  border-radius: 9999px;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 9999px;
+}
+
+/* Gradients */
+.bg-activa-gradient {
+  background: linear-gradient(135deg, #1d4ed8 0%, #6366f1 50%, #7c3aed 100%);
+}
+
+.bg-activa-admin-badge {
+  background: linear-gradient(135deg, #4338ca 0%, #6366f1 50%, #8b5cf6 100%);
+}
+
+.bg-activa-swoosh {
+  background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
+}
+
+/* Card Transitions */
+.hover-lift {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .hover-lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Admin Status Badges */
+.badge-role-superadmin {
+  background-color: rgba(139, 92, 246, 0.15);
+  color: #8b5cf6;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.badge-role-groupadmin {
+  background-color: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.badge-role-member {
+  background-color: rgba(59, 130, 246, 0.15);
+  color: #3b82f6;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.badge-status-active {
+  background-color: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+}
+
+.badge-status-banned {
+  background-color: rgba(244, 63, 94, 0.15);
+  color: #f43f5e;
+}
+
+/* JSON Code Block Formatting */
+.code-viewer {
+  font-family: var(--font-mono);
+  background-color: #0f172a;
+  color: #e2e8f0;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+.code-viewer .json-key {
+  color: #38bdf8;
+}
+
+.code-viewer .json-string {
+  color: #a7f3d0;
+}
+
+.code-viewer .json-number {
+  color: #fde047;
+}
+
+.code-viewer .json-boolean {
+  color: #f472b6;
+}
+
+/* Animation utilities */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}

@@ -1,0 +1,199 @@
+<div class="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+  <!-- Header Row -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-extrabold theme-text-primary tracking-tight">
+        Platform Overview
+      </h1>
+      <p class="text-xs theme-text-muted mt-0.5">
+        Live PostgreSQL metrics across Users &amp; &#64;Handles, Communities, Group Chats, 1-on-1 DMs, and #Trends.
+      </p>
+    </div>
+    <button
+      (click)="refresh()"
+      class="px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 theme-surface text-xs font-bold theme-text-primary hover:border-blue-400 transition shrink-0 cursor-pointer"
+    >
+      <i class="fa-solid fa-rotate mr-1.5 text-blue-600" [class.fa-spin]="backoffice.isLoading()"></i>
+      Refresh Live Data
+    </button>
+  </div>
+
+  <!-- 4 Crisp 1px-Bordered KPI Cards (Matching Backoffice Mockup) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <a routerLink="/users" class="theme-surface border rounded-2xl p-4 hover:border-blue-400 transition block">
+      <div class="text-xs font-semibold theme-text-muted flex items-center justify-between">
+        <span>Total Users &amp; &#64;Handles</span>
+        <i class="fa-solid fa-at text-blue-500"></i>
+      </div>
+      <div class="text-2xl font-black theme-text-primary mt-2">
+        {{ backoffice.metrics().totalUsers }}
+      </div>
+      <div class="text-[11px] text-emerald-600 font-semibold mt-1">
+        {{ backoffice.metrics().activeUsers }} active ({{ backoffice.activeUsersPercentage() }})
+      </div>
+    </a>
+
+    <a routerLink="/groups" class="theme-surface border rounded-2xl p-4 hover:border-blue-400 transition block">
+      <div class="text-xs font-semibold theme-text-muted flex items-center justify-between">
+        <span>Active Communities</span>
+        <i class="fa-solid fa-people-roof text-emerald-500"></i>
+      </div>
+      <div class="text-2xl font-black theme-text-primary mt-2">
+        {{ backoffice.metrics().totalGroups }}
+      </div>
+      <div class="text-[11px] theme-text-muted mt-1">
+        {{ backoffice.metrics().totalLectures }} sessions • {{ backoffice.metrics().totalQuestions }} Q&amp;As
+      </div>
+    </a>
+
+    <a routerLink="/messaging" class="theme-surface border rounded-2xl p-4 hover:border-blue-400 transition block">
+      <div class="text-xs font-semibold theme-text-muted flex items-center justify-between">
+        <span>Group Chat &amp; DMs</span>
+        <i class="fa-solid fa-comments text-sky-500"></i>
+      </div>
+      <div class="text-2xl font-black theme-text-primary mt-2">
+        {{ (backoffice.metrics().totalGroupMessages || 0) + (backoffice.metrics().totalDirectMessages || 0) }}
+      </div>
+      <div class="text-[11px] theme-text-muted mt-1">
+        {{ backoffice.metrics().totalGroupMessages || 0 }} group • {{ backoffice.metrics().totalDirectConversations || 0 }} DM threads • {{ backoffice.metrics().totalAttachments || 0 }} files
+      </div>
+    </a>
+
+    <a routerLink="/trends" class="theme-surface border rounded-2xl p-4 hover:border-blue-400 transition block">
+      <div class="text-xs font-semibold theme-text-muted flex items-center justify-between">
+        <span>Trending #Hashtags</span>
+        <i class="fa-solid fa-hashtag text-indigo-500"></i>
+      </div>
+      <div class="text-2xl font-black theme-text-primary mt-2">
+        {{ backoffice.metrics().totalHashtags || backoffice.trends().length }} Active
+      </div>
+      <div class="text-[11px] theme-text-muted mt-1">
+        {{ backoffice.metrics().totalReputationPoints | number }} total Rep pts
+      </div>
+    </a>
+  </div>
+
+  <!-- Middle Split Grid: Recent Group Chat & Media Oversight + Trending #Hashtags & Audit Logs -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <!-- Left (2 cols): Recent Group Chat & Media Oversight -->
+    <div class="lg:col-span-2 theme-surface border rounded-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h2 class="text-sm font-extrabold theme-text-primary">
+          Recent Group Chat &amp; Media Oversight
+        </h2>
+        <a routerLink="/messaging" class="text-xs font-bold text-blue-600 hover:underline">
+          View all &rarr;
+        </a>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="theme-surface-subtle border-b border-slate-200 dark:border-slate-800 theme-text-muted text-[10px] uppercase font-bold">
+            <tr>
+              <th class="py-2.5 px-4">Sender</th>
+              <th class="py-2.5 px-4">Community</th>
+              <th class="py-2.5 px-4">Message / Attachment</th>
+              <th class="py-2.5 px-4 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+            @if (backoffice.chatMessages().length === 0) {
+              <tr>
+                <td colspan="4" class="py-8 text-center theme-text-muted">
+                  No group chat messages recorded yet.
+                </td>
+              </tr>
+            }
+            @for (msg of backoffice.chatMessages().slice(0, 6); track msg.id) {
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                <td class="py-3 px-4">
+                  <div class="flex items-center space-x-2">
+                    <img [src]="msg.senderAvatarUrl" [alt]="msg.senderName" class="w-7 h-7 rounded-full object-cover shrink-0" />
+                    <div class="min-w-0">
+                      <div class="font-bold theme-text-primary truncate">{{ msg.senderName }}</div>
+                      <div class="text-[10px] text-blue-600 font-semibold">&#64;{{ msg.senderUsername }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3 px-4">
+                  <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 theme-text-primary font-semibold text-[10px]">
+                    {{ msg.groupName }}
+                  </span>
+                </td>
+                <td class="py-3 px-4 max-w-xs">
+                  <div class="theme-text-primary truncate">{{ msg.body }}</div>
+                  @if (msg.attachmentUrl) {
+                    <a
+                      [href]="apiOrigin + msg.attachmentUrl"
+                      target="_blank"
+                      class="inline-flex items-center space-x-1 text-[10px] text-blue-600 font-semibold mt-0.5 hover:underline"
+                    >
+                      <i class="fa-solid fa-paperclip"></i>
+                      <span>{{ msg.attachmentName || 'File' }}</span>
+                    </a>
+                  }
+                </td>
+                <td class="py-3 px-4 text-right">
+                  <button
+                    (click)="moderateMessage(msg)"
+                    class="px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold transition cursor-pointer"
+                  >
+                    Moderate
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Right (1 col): Trending #Hashtags + Recent Audit Logs -->
+    <div class="space-y-5">
+      <!-- Trending #Hashtags -->
+      <div class="theme-surface border rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold theme-text-primary">Trending #Hashtags</h3>
+          <a routerLink="/trends" class="text-[11px] font-bold text-blue-600 hover:underline">Manage</a>
+        </div>
+        <div class="space-y-2">
+          @if (backoffice.trends().length === 0) {
+            <p class="text-xs theme-text-muted">No active #trends yet.</p>
+          }
+          @for (t of backoffice.trends().slice(0, 5); track t.tag) {
+            <div class="flex items-center justify-between text-xs py-1">
+              <span class="font-bold text-blue-600 dark:text-blue-400">#{{ t.displayTag }}</span>
+              <span class="theme-text-muted font-semibold">{{ t.usageCount }} uses</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Recent Audit Logs -->
+      <div class="theme-surface border rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold theme-text-primary">Recent Audit Logs</h3>
+          <a routerLink="/audit-logs" class="text-[11px] font-bold text-blue-600 hover:underline">All logs</a>
+        </div>
+        <div class="space-y-2.5">
+          @if (backoffice.auditLogs().length === 0) {
+            <p class="text-xs theme-text-muted">No audit events recorded yet.</p>
+          }
+          @for (log of backoffice.auditLogs().slice(0, 4); track log.id) {
+            <div class="flex items-start space-x-2 text-xs">
+              <span class="w-2 h-2 rounded-full bg-blue-500 mt-1.5 shrink-0"></span>
+              <div class="min-w-0">
+                <div class="font-semibold theme-text-primary truncate">
+                  {{ log.action }} • {{ log.entityType }}
+                </div>
+                <div class="text-[10px] theme-text-muted">
+                  {{ log.createdAt | date:'short' }}
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

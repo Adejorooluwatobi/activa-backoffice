@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Audit Trail — Activa Backoffice</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/activa_logo_mark.jpg">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {} }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/admin-custom.css">
+</head>
+<body class="h-full flex flex-col font-sans select-none overflow-hidden transition-colors duration-200">
+
+  <!-- Header -->
+  <div id="admin-header"></div>
+
+  <!-- Shell: Sidebar + Content -->
+  <div class="flex flex-1 overflow-hidden relative">
+    
+    <!-- Sidebar -->
+    <div id="admin-sidebar"></div>
+
+    <!-- Main Viewport -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-8">
+      <div class="max-w-7xl mx-auto space-y-6">
+        
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-6 border-slate-200 dark:border-slate-800">
+          <div>
+            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30 text-xs font-bold uppercase tracking-wider mb-2">
+              <i class="fa-solid fa-list-check"></i>
+              <span>Immutable Regulatory Logs</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold theme-text-primary tracking-tight">
+              Platform Security Audit Trail
+            </h1>
+            <p class="text-xs sm:text-sm theme-text-muted mt-1">
+              Cryptographically timestamped action logs tracking SuperAdmin suspensions, content removals, and configuration changes.
+            </p>
+          </div>
+
+          <div class="flex items-center space-x-3 shrink-0">
+            <button onclick="exportAuditLogsCsv()" 
+                    class="px-4 py-2 theme-surface border hover:border-slate-400 dark:hover:border-slate-600 theme-text-primary rounded-xl text-xs font-semibold transition hover-lift flex items-center space-x-2">
+              <i class="fa-solid fa-file-csv text-cyan-500"></i>
+              <span>Export Audit Trail</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="theme-surface border rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            
+            <!-- Entity Type Filter -->
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Entity Scope</label>
+              <select id="auditEntityFilter" onchange="filterAuditLogs()" class="w-full px-3 py-2.5 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-cyan-500 transition">
+                <option value="all">All Entity Types</option>
+                <option value="User">User Accounts</option>
+                <option value="Group">Community Groups</option>
+                <option value="Question">Questions (Q&A)</option>
+                <option value="Answer">Answers (Q&A)</option>
+                <option value="SurveyQuestion">Survey Questionnaire</option>
+                <option value="Lecture">Lectures</option>
+              </select>
+            </div>
+
+            <!-- Action Filter -->
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Action Type</label>
+              <select id="auditActionFilter" onchange="filterAuditLogs()" class="w-full px-3 py-2.5 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-cyan-500 transition">
+                <option value="all">All Operations</option>
+                <option value="UserBanned">User Suspended</option>
+                <option value="UserUnbanned">User Restored</option>
+                <option value="DiscussionItemDeleted">Discussion Removed</option>
+                <option value="SurveyQuestionCreated">Survey Question Added</option>
+                <option value="GroupVerified">Group Verified</option>
+                <option value="RoleElevated">Role Elevated</option>
+              </select>
+            </div>
+
+            <!-- Results Summary -->
+            <div class="flex items-end justify-between sm:justify-end pb-1 text-xs theme-text-muted">
+              <div>Total Log Entries: <b class="theme-text-primary" id="auditCountSpan">0</b></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Audit Table -->
+        <div class="theme-surface border rounded-3xl shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="theme-table-header border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider font-bold">
+                  <th class="py-3 px-4">Timestamp (UTC)</th>
+                  <th class="py-3 px-4">Operator / Actor</th>
+                  <th class="py-3 px-4">Action</th>
+                  <th class="py-3 px-4">Target Entity</th>
+                  <th class="py-3 px-4">Client IP</th>
+                  <th class="py-3 px-4 text-right">State Inspection</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 font-mono-code">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <div id="admin-modals"></div>
+
+  <!-- Scripts -->
+  <script src="assets/js/admin-mockData.js"></script>
+  <script src="assets/js/admin-state.js"></script>
+  <script src="assets/js/admin-api.js"></script>
+  <script src="assets/js/admin-theme.js"></script>
+  <script src="assets/js/components/admin-header.js"></script>
+  <script src="assets/js/components/admin-sidebar.js"></script>
+  <script src="assets/js/components/admin-modals.js"></script>
+
+  <!-- Page Logic -->
+  <script>
+    let currentLogs = [];
+
+    function filterAuditLogs() {
+      const entity = document.getElementById('auditEntityFilter').value;
+      const action = document.getElementById('auditActionFilter').value;
+
+      currentLogs = window.adminStore.getAuditLogs(entity, action);
+      renderAuditTable(currentLogs);
+    }
+
+    function renderAuditTable(logs) {
+      document.getElementById('auditCountSpan').innerText = logs.length;
+      const tbody = document.getElementById('auditTableBody');
+
+      if (logs.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="text-center py-12 theme-text-muted font-sans">
+              <i class="fa-solid fa-clock-rotate-left text-2xl mb-2 block text-slate-400"></i>
+              No audit log entries matching filters.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = logs.map(l => {
+        const actionBadge = l.action.includes('Banned') || l.action.includes('Deleted') ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20' :
+                            l.action.includes('Unbanned') || l.action.includes('Verified') ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' :
+                            'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20';
+
+        return `
+          <tr class="theme-table-row transition">
+            
+            <!-- Timestamp -->
+            <td class="py-3 px-4 text-xs font-mono theme-text-muted">
+              ${new Date(l.createdAt).toLocaleString()}
+            </td>
+
+            <!-- Actor -->
+            <td class="py-3 px-4 font-sans">
+              <div class="font-bold theme-text-primary text-xs">${l.userEmail || 'System Worker'}</div>
+              <div class="text-[10px] theme-text-muted font-mono">${l.userId ? l.userId.slice(0, 16) + '...' : 'System'}</div>
+            </td>
+
+            <!-- Action -->
+            <td class="py-3 px-4 font-sans">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${actionBadge}">
+                ${l.action}
+              </span>
+            </td>
+
+            <!-- Target Entity -->
+            <td class="py-3 px-4 font-sans">
+              <div class="text-xs font-bold theme-text-primary">${l.entityType}</div>
+              <div class="text-[10px] theme-text-muted font-mono">${l.entityId}</div>
+            </td>
+
+            <!-- IP Address -->
+            <td class="py-3 px-4 text-xs font-mono theme-text-muted">
+              ${l.ipAddress || '127.0.0.1'}
+            </td>
+
+            <!-- Actions -->
+            <td class="py-3 px-4 text-right font-sans">
+              <button onclick="inspectDiff('${l.id}')" 
+                      class="px-2.5 py-1.5 theme-surface border hover:border-slate-400 rounded-xl text-xs font-semibold theme-text-primary transition hover-lift inline-flex items-center space-x-1.5">
+                <i class="fa-solid fa-code text-cyan-500 text-[10px]"></i>
+                <span>View JSON Diff</span>
+              </button>
+            </td>
+
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function inspectDiff(logId) {
+      const log = currentLogs.find(l => l.id === logId);
+      if (!log) return;
+
+      window.adminModals.openDiffModal(
+        `Audit Diff: ${log.action} on ${log.entityType} (${log.entityId})`,
+        log.oldValueJson,
+        log.newValueJson
+      );
+    }
+
+    function exportAuditLogsCsv() {
+      const csv = ['ID,CreatedAt,UserEmail,Action,EntityType,EntityId,IPAddress'];
+      currentLogs.forEach(l => {
+        csv.push(`"${l.id}","${l.createdAt}","${l.userEmail}","${l.action}","${l.entityType}","${l.entityId}","${l.ipAddress}"`);
+      });
+      const blob = new Blob([csv.join('\n')], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `activa-audit-trail-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      window.adminModals.showToast('Exported audit trail to CSV', 'info');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      filterAuditLogs();
+      if (window.adminStore) {
+        window.adminStore.subscribe(filterAuditLogs);
+      }
+    });
+  </script>
+</body>
+</html>

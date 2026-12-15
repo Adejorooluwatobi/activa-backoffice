@@ -1,0 +1,132 @@
+<div class="max-w-6xl mx-auto space-y-6">
+  
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-6 border-slate-200 dark:border-slate-800">
+    <div>
+      <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold uppercase tracking-wider mb-2">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Trust & Community Safety</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold theme-text-primary tracking-tight">
+        Flagged Discussions Moderation Queue
+      </h1>
+      <p class="text-xs sm:text-sm theme-text-muted mt-1">
+        Review crowdsourced community reports, censor abusive or fraudulent discussion threads, and suspend bad actors.
+      </p>
+    </div>
+
+    <div class="flex items-center space-x-2 shrink-0">
+      <span class="text-xs font-bold theme-text-muted">Target Endpoint:</span>
+      <code class="text-[11px] font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border theme-text-primary">DELETE /discussions/&#123;targetType&#125;/&#123;id&#125;</code>
+    </div>
+  </div>
+
+  <!-- Filter Status Tabs -->
+  <div class="flex items-center space-x-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+    <button (click)="setTab('Pending')" 
+            class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2"
+            [ngClass]="activeTab() === 'Pending' ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30' : 'theme-text-muted hover:theme-text-primary'">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span>Pending Review</span>
+      <span class="ml-1 px-1.5 py-0.2 text-[10px] rounded-full bg-rose-600 text-white font-bold">
+        {{ backoffice.pendingModerationCount() }}
+      </span>
+    </button>
+    <button (click)="setTab('Deleted')" 
+            class="px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-2"
+            [ngClass]="activeTab() === 'Deleted' ? 'bg-purple-600/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 font-bold' : 'theme-text-muted hover:theme-text-primary'">
+      <i class="fa-solid fa-trash-can"></i>
+      <span>Censored / Deleted</span>
+    </button>
+    <button (click)="setTab('Dismissed')" 
+            class="px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-2"
+            [ngClass]="activeTab() === 'Dismissed' ? 'bg-purple-600/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 font-bold' : 'theme-text-muted hover:theme-text-primary'">
+      <i class="fa-solid fa-check"></i>
+      <span>Dismissed (Safe)</span>
+    </button>
+  </div>
+
+  <!-- Moderation List -->
+  <div class="space-y-4">
+    @if (filteredItems().length === 0) {
+      <div class="text-center py-16 theme-surface border rounded-3xl theme-text-muted space-y-2">
+        <i class="fa-solid fa-circle-check text-3xl text-emerald-500 block mb-2"></i>
+        <h3 class="text-sm font-bold theme-text-primary">No items in this queue</h3>
+        <p class="text-xs">There are no discussion posts currently marked as {{ activeTab().toLowerCase() }}.</p>
+      </div>
+    } @else {
+      @for (item of filteredItems(); track item.id) {
+        <div class="theme-surface border rounded-3xl p-6 shadow-sm space-y-4 hover-lift">
+          
+          <!-- Top Row -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3 border-slate-100 dark:border-slate-800 text-xs">
+            <div class="flex items-center space-x-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold"
+                    [ngClass]="item.targetType === 'Question' ? 'bg-blue-500/10 text-blue-600' : 'bg-purple-500/10 text-purple-600'">
+                {{ item.targetType }}
+              </span>
+              <span class="theme-text-muted">•</span>
+              <span class="font-semibold theme-text-primary">{{ item.groupName }}</span>
+            </div>
+            
+            <div class="text-[11px] theme-text-muted flex items-center space-x-1">
+              <span>Reported by</span>
+              <span class="font-bold theme-text-primary">{{ item.flaggedBy }}</span>
+              <span>•</span>
+              <span class="font-mono">{{ item.flaggedAt | date:'shortTime' }}</span>
+            </div>
+          </div>
+
+          <!-- Reason Alert -->
+          <div class="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center space-x-2.5 font-semibold">
+            <i class="fa-solid fa-circle-exclamation shrink-0"></i>
+            <span>Report Violation: {{ item.flagReason }}</span>
+          </div>
+
+          <!-- Content Details -->
+          <div class="space-y-2 p-4 rounded-2xl theme-surface-subtle border">
+            @if (item.title) {
+              <div class="text-sm font-extrabold theme-text-primary">{{ item.title }}</div>
+            }
+            <div class="text-xs theme-text-muted leading-relaxed whitespace-pre-line">{{ item.bodyText }}</div>
+          </div>
+
+          <!-- Author Info & Actions -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+            <div class="flex items-center space-x-3">
+              <img [src]="item.authorAvatar" class="w-9 h-9 rounded-full object-cover ring-1 ring-slate-300 dark:ring-slate-700">
+              <div>
+                <div class="text-xs font-bold theme-text-primary">{{ item.authorName }}</div>
+                <div class="text-[10px] theme-text-muted font-mono">{{ item.authorEmail }}</div>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            @if (activeTab() === 'Pending') {
+              <div class="flex items-center space-x-2 shrink-0">
+                <button (click)="dismiss(item)" 
+                        class="px-3.5 py-2 theme-surface border hover:border-slate-400 rounded-xl text-xs font-semibold theme-text-muted hover:theme-text-primary transition hover-lift">
+                  <i class="fa-solid fa-check mr-1 text-emerald-500"></i>
+                  <span>Dismiss Flag</span>
+                </button>
+                <button (click)="deleteItem(item)" 
+                        class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold shadow-md transition hover-lift flex items-center space-x-1.5">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                  <span>Censor & Delete</span>
+                </button>
+              </div>
+            } @else {
+              <span class="text-xs font-bold uppercase tracking-wider"
+                    [ngClass]="activeTab() === 'Deleted' ? 'text-rose-500' : 'text-emerald-500'">
+                Status: {{ activeTab() }}
+              </span>
+            }
+
+          </div>
+
+        </div>
+      }
+    }
+  </div>
+
+</div>

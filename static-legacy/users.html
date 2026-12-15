@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Directory & Moderation — Activa Backoffice</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/activa_logo_mark.jpg">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {} }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/admin-custom.css">
+</head>
+<body class="h-full flex flex-col font-sans select-none overflow-hidden transition-colors duration-200">
+
+  <!-- Header -->
+  <div id="admin-header"></div>
+
+  <!-- Shell: Sidebar + Content -->
+  <div class="flex flex-1 overflow-hidden relative">
+    
+    <!-- Sidebar -->
+    <div id="admin-sidebar"></div>
+
+    <!-- Main Viewport -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-8">
+      <div class="max-w-7xl mx-auto space-y-6">
+        
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-6 border-slate-200 dark:border-slate-800">
+          <div>
+            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 text-xs font-bold uppercase tracking-wider mb-2">
+              <i class="fa-solid fa-users-gear"></i>
+              <span>Identity & Access Governance</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold theme-text-primary tracking-tight">
+              Global User Directory
+            </h1>
+            <p class="text-xs sm:text-sm theme-text-muted mt-1">
+              Inspect user reputation, promote community group administrators, and enforce suspensions per platform policy.
+            </p>
+          </div>
+
+          <div class="flex items-center space-x-3 shrink-0">
+            <button onclick="exportUsersCsv()" 
+                    class="px-4 py-2 theme-surface border hover:border-slate-400 dark:hover:border-slate-600 theme-text-primary rounded-xl text-xs font-semibold transition hover-lift flex items-center space-x-2">
+              <i class="fa-solid fa-file-csv text-emerald-500"></i>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="theme-surface border rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            
+            <!-- Search -->
+            <div class="sm:col-span-2 relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="userSearchInput" oninput="applyFilters()" placeholder="Search by name, email, or handle..." 
+                     class="w-full pl-9 pr-4 py-2.5 theme-input rounded-xl text-xs placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition">
+            </div>
+
+            <!-- Role Filter -->
+            <div>
+              <select id="userRoleFilter" onchange="applyFilters()" class="w-full px-3 py-2.5 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 transition">
+                <option value="all">All Roles</option>
+                <option value="SuperAdmin">SuperAdmin</option>
+                <option value="Group Admin">Group Admin</option>
+                <option value="Member">Member</option>
+              </select>
+            </div>
+
+            <!-- Status Filter -->
+            <div>
+              <select id="userStatusFilter" onchange="applyFilters()" class="w-full px-3 py-2.5 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 transition">
+                <option value="all">All Account Statuses</option>
+                <option value="active">Active Only</option>
+                <option value="banned">Suspended / Banned Only</option>
+              </select>
+            </div>
+
+          </div>
+
+          <div class="flex items-center justify-between text-xs theme-text-muted pt-2 border-t border-slate-100 dark:border-slate-800/80">
+            <div>
+              Showing <span class="font-bold theme-text-primary" id="userCountSpan">0</span> accounts
+            </div>
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Active</span></span>
+              <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Suspended</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="theme-surface border rounded-3xl shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="theme-table-header border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider font-bold">
+                  <th class="py-3 px-4">User</th>
+                  <th class="py-3 px-4">Platform Role</th>
+                  <th class="py-3 px-4">Reputation Score</th>
+                  <th class="py-3 px-4">Onboarding</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4">Registered Date</th>
+                  <th class="py-3 px-4 text-right">Moderation Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody" class="divide-y divide-slate-100 dark:divide-slate-800">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <div id="admin-modals"></div>
+
+  <!-- Scripts -->
+  <script src="assets/js/admin-mockData.js"></script>
+  <script src="assets/js/admin-state.js"></script>
+  <script src="assets/js/admin-api.js"></script>
+  <script src="assets/js/admin-theme.js"></script>
+  <script src="assets/js/components/admin-header.js"></script>
+  <script src="assets/js/components/admin-sidebar.js"></script>
+  <script src="assets/js/components/admin-modals.js"></script>
+
+  <!-- Page Logic -->
+  <script>
+    let currentUsers = [];
+
+    function applyFilters() {
+      const search = document.getElementById('userSearchInput').value.trim();
+      const role = document.getElementById('userRoleFilter').value;
+      const status = document.getElementById('userStatusFilter').value;
+
+      currentUsers = window.adminStore.getUsers(search, role, status);
+      renderUsersTable(currentUsers);
+    }
+
+    function renderUsersTable(users) {
+      document.getElementById('userCountSpan').innerText = users.length;
+      const tbody = document.getElementById('usersTableBody');
+
+      if (users.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="text-center py-12 theme-text-muted">
+              <i class="fa-solid fa-user-xmark text-2xl mb-2 block text-slate-400"></i>
+              No users found matching current filters.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = users.map(u => {
+        const roleBadge = u.role === 'SuperAdmin' ? 'badge-role-superadmin' :
+                          u.role === 'Group Admin' ? 'badge-role-groupadmin' : 'badge-role-member';
+
+        return `
+          <tr class="theme-table-row transition">
+            
+            <!-- User Info -->
+            <td class="py-3 px-4">
+              <div class="flex items-center space-x-3">
+                <img src="${u.avatarUrl}" class="w-9 h-9 rounded-full object-cover ring-1 ring-slate-300 dark:ring-slate-700">
+                <div>
+                  <div class="font-bold theme-text-primary text-xs">${u.fullName}</div>
+                  <div class="text-[11px] theme-text-muted font-mono">${u.email}</div>
+                </div>
+              </div>
+            </td>
+
+            <!-- Role -->
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${roleBadge}">
+                ${u.role}
+              </span>
+            </td>
+
+            <!-- Reputation Score -->
+            <td class="py-3 px-4 font-bold theme-text-primary">
+              <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs">
+                <i class="fa-solid fa-trophy text-[10px]"></i>
+                <span>${u.reputationScore.toLocaleString()}</span>
+              </div>
+            </td>
+
+            <!-- Onboarding -->
+            <td class="py-3 px-4">
+              ${u.hasCompletedOnboarding ? `
+                <span class="text-emerald-500 font-semibold flex items-center space-x-1 text-[11px]">
+                  <i class="fa-solid fa-check text-[10px]"></i>
+                  <span>Completed</span>
+                </span>
+              ` : `
+                <span class="text-amber-500 font-semibold flex items-center space-x-1 text-[11px]">
+                  <i class="fa-solid fa-clock text-[10px]"></i>
+                  <span>Pending</span>
+                </span>
+              `}
+            </td>
+
+            <!-- Account Status -->
+            <td class="py-3 px-4">
+              ${u.isActive ? `
+                <span class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold badge-status-active">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  <span>Active</span>
+                </span>
+              ` : `
+                <div class="group relative inline-block">
+                  <span class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold badge-status-banned cursor-help">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                    <span>Suspended</span>
+                  </span>
+                  ${u.banReason ? `
+                    <div class="hidden group-hover:block absolute bottom-full left-0 mb-1 w-56 p-2 rounded-xl theme-surface border shadow-lg text-[10px] theme-text-muted z-30">
+                      <b>Reason:</b> ${u.banReason}
+                    </div>
+                  ` : ''}
+                </div>
+              `}
+            </td>
+
+            <!-- Created Date -->
+            <td class="py-3 px-4 theme-text-muted text-[11px] font-mono">
+              ${new Date(u.createdAt).toLocaleDateString()}
+            </td>
+
+            <!-- Moderation Actions -->
+            <td class="py-3 px-4 text-right">
+              <div class="flex items-center justify-end space-x-2">
+                ${u.isActive ? `
+                  <button onclick="handleBanClick('${u.id}', '${u.fullName}')" 
+                          class="px-2.5 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 rounded-xl text-xs font-semibold transition hover-lift"
+                          title="Suspend User Account">
+                    <i class="fa-solid fa-user-slash mr-1"></i>
+                    <span>Suspend</span>
+                  </button>
+                ` : `
+                  <button onclick="handleUnbanClick('${u.id}', '${u.fullName}')" 
+                          class="px-2.5 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-xl text-xs font-semibold transition hover-lift"
+                          title="Restore User Account">
+                    <i class="fa-solid fa-user-check mr-1"></i>
+                    <span>Restore</span>
+                  </button>
+                `}
+
+                <!-- Promote / Change Role -->
+                <button onclick="handleRoleClick('${u.id}', '${u.fullName}', '${u.role}')" 
+                        class="p-1.5 theme-surface border hover:border-slate-400 rounded-xl theme-text-muted hover:theme-text-primary transition"
+                        title="Change Platform Role">
+                  <i class="fa-solid fa-ellipsis-vertical text-xs"></i>
+                </button>
+              </div>
+            </td>
+
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function handleBanClick(userId, name) {
+      window.adminModals.openBanModal(userId, name, (reason) => {
+        const ok = window.adminStore.banUser(userId, reason);
+        if (ok) {
+          window.adminModals.showToast(`Suspended account for ${name}`, 'error');
+          applyFilters();
+        }
+      });
+    }
+
+    function handleUnbanClick(userId, name) {
+      if (confirm(`Restore account access for ${name}?`)) {
+        const ok = window.adminStore.unbanUser(userId);
+        if (ok) {
+          window.adminModals.showToast(`Restored account access for ${name}`, 'success');
+          applyFilters();
+        }
+      }
+    }
+
+    function handleRoleClick(userId, name, currentRole) {
+      const newRole = prompt(`Update role for ${name} (SuperAdmin, Group Admin, Member):`, currentRole);
+      if (newRole && ['SuperAdmin', 'Group Admin', 'Member'].includes(newRole)) {
+        window.adminStore.updateUserRole(userId, newRole);
+        window.adminModals.showToast(`Updated role for ${name} to ${newRole}`, 'success');
+        applyFilters();
+      }
+    }
+
+    function exportUsersCsv() {
+      const csv = ['ID,FullName,Email,Role,Reputation,Status,CreatedAt'];
+      currentUsers.forEach(u => {
+        csv.push(`"${u.id}","${u.fullName}","${u.email}","${u.role}",${u.reputationScore},"${u.isActive ? 'Active' : 'Suspended'}","${u.createdAt}"`);
+      });
+      const blob = new Blob([csv.join('\n')], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `activa-users-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      window.adminModals.showToast('Exported users to CSV', 'info');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyFilters();
+      if (window.adminStore) {
+        window.adminStore.subscribe(applyFilters);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<div class="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-extrabold theme-text-primary tracking-tight">
+        Chat &amp; Media Oversight
+      </h1>
+      <p class="text-xs theme-text-muted mt-1">
+        Live PostgreSQL transparency into community group chats, uploaded attachments, &#64;mentions, and #trends. Private 1-on-1 DMs remain confidential.
+      </p>
+    </div>
+    <button
+      (click)="backoffice.refreshChatMessages()"
+      class="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shrink-0 cursor-pointer"
+    >
+      <i class="fa-solid fa-rotate mr-1.5"></i>Refresh Stream
+    </button>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="flex flex-col sm:flex-row gap-3">
+    <div class="relative flex-1">
+      <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+      <input
+        type="text"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event)"
+        placeholder="Search by @username, message text, or community..."
+        class="w-full pl-9 pr-4 py-2 theme-input rounded-full border text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+      />
+    </div>
+    <select
+      [ngModel]="selectedGroupId()"
+      (ngModelChange)="selectedGroupId.set($event)"
+      class="theme-input rounded-full border px-4 py-2 text-xs font-semibold focus:outline-none"
+    >
+      <option value="all">All Communities</option>
+      @for (g of backoffice.groups(); track g.id) {
+        <option [value]="g.id">{{ g.name }}</option>
+      }
+    </select>
+  </div>
+
+  <!-- Messages Table -->
+  <div class="theme-surface border rounded-2xl overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="theme-surface-subtle border-b border-slate-200 dark:border-slate-800 theme-text-muted uppercase text-[10px] font-bold">
+          <tr>
+            <th class="py-3 px-4">Sender</th>
+            <th class="py-3 px-4">Community</th>
+            <th class="py-3 px-4">Message &amp; Attachments</th>
+            <th class="py-3 px-4">Time</th>
+            <th class="py-3 px-4 text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+          @if (filteredMessages().length === 0) {
+            <tr>
+              <td colspan="5" class="py-10 text-center theme-text-muted">
+                No group chat messages match this filter.
+              </td>
+            </tr>
+          }
+          @for (msg of filteredMessages(); track msg.id) {
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3 px-4">
+                <div class="flex items-center space-x-2.5">
+                  <img [src]="msg.senderAvatarUrl" [alt]="msg.senderName" class="w-8 h-8 rounded-full object-cover shrink-0" />
+                  <div>
+                    <div class="font-bold theme-text-primary">{{ msg.senderName }}</div>
+                    <div class="text-[11px] text-blue-600 dark:text-blue-400 font-semibold">&#64;{{ msg.senderUsername }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-4">
+                <span class="px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold text-[11px]">
+                  {{ msg.groupName }}
+                </span>
+              </td>
+              <td class="py-3 px-4 max-w-md">
+                <p class="theme-text-primary break-words">{{ msg.body }}</p>
+                @if (msg.attachmentUrl) {
+                  <a
+                    [href]="apiOrigin + msg.attachmentUrl"
+                    target="_blank"
+                    class="inline-flex items-center space-x-1.5 mt-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-blue-600 dark:text-blue-400 font-semibold text-[11px] hover:underline"
+                  >
+                    <i class="fa-solid fa-paperclip"></i>
+                    <span>{{ msg.attachmentName || 'Attachment' }}</span>
+                  </a>
+                }
+              </td>
+              <td class="py-3 px-4 theme-text-muted whitespace-nowrap">
+                {{ msg.createdAt | date:'short' }}
+              </td>
+              <td class="py-3 px-4 text-right">
+                <button
+                  (click)="moderateMessage(msg)"
+                  class="px-3 py-1 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-bold text-[11px] transition cursor-pointer"
+                >
+                  Moderate
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

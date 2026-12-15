@@ -1,0 +1,149 @@
+<div class="max-w-4xl mx-auto space-y-8">
+  
+  <!-- Header -->
+  <div class="border-b pb-6 border-slate-200 dark:border-slate-800">
+    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/30 text-xs font-bold uppercase tracking-wider mb-2">
+      <i class="fa-solid fa-sliders"></i>
+      <span>System Configuration</span>
+    </div>
+    <h1 class="text-2xl sm:text-3xl font-extrabold theme-text-primary tracking-tight">
+      Platform Rules & Engine Settings
+    </h1>
+    <p class="text-xs sm:text-sm theme-text-muted mt-1">
+      Configure reputation point algorithms, backend API endpoints, and platform maintenance status.
+    </p>
+  </div>
+
+  <!-- Section 1: API Environment & Backend Connection -->
+  <div class="theme-surface border rounded-3xl p-6 shadow-sm space-y-6">
+    <div class="flex items-center justify-between border-b pb-4 border-slate-100 dark:border-slate-800">
+      <div>
+        <h3 class="text-sm font-extrabold theme-text-primary">Backend API Connection</h3>
+        <p class="text-xs theme-text-muted">Target ASP.NET Core Web API or operate on simulated in-memory storage</p>
+      </div>
+      <div class="px-2.5 py-1 rounded-full text-xs font-bold flex items-center space-x-1.5"
+           [ngClass]="backoffice.settings().useLiveApi ? 'bg-emerald-500/10 text-emerald-600' : 'bg-amber-500/10 text-amber-600'">
+        <span class="w-2 h-2 rounded-full" [ngClass]="backoffice.settings().useLiveApi ? 'bg-emerald-500' : 'bg-amber-500'"></span>
+        <span>{{ backoffice.settings().useLiveApi ? 'Live API Mode' : 'Mock Store Mode' }}</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      
+      <!-- Live API Toggle -->
+      <div class="p-4 rounded-2xl theme-surface-subtle border flex items-center justify-between">
+        <div>
+          <div class="font-bold theme-text-primary text-xs">Enable Live ASP.NET Core API</div>
+          <div class="text-[11px] theme-text-muted">Route requests to running backend controllers</div>
+        </div>
+        <input type="checkbox" [ngModel]="backoffice.settings().useLiveApi" (ngModelChange)="toggleLiveApi($event)" 
+               class="w-5 h-5 text-indigo-600 rounded">
+      </div>
+
+      <!-- Endpoint URL -->
+      <div class="p-4 rounded-2xl theme-surface-subtle border space-y-1">
+        <label class="block text-[11px] font-bold theme-text-primary">API Base URL</label>
+        <div class="flex items-center space-x-2">
+          <input type="text" [(ngModel)]="backoffice.settings().apiUrl" class="flex-1 px-3 py-1.5 theme-input rounded-xl text-xs font-mono">
+          <button (click)="testApi()" class="px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-500 transition">
+            Ping
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- JWT Token -->
+    <div class="space-y-1.5">
+      <label class="text-[11px] font-bold theme-text-primary">SuperAdmin JWT Bearer Token (Optional)</label>
+      <input type="password" [ngModel]="auth.token()" (ngModelChange)="auth.setToken($event)" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." 
+             class="w-full px-3 py-2 theme-input rounded-xl text-xs font-mono">
+      <p class="text-[10px] theme-text-muted">Injected automatically into headers for authorized <code class="font-mono text-[9px]">[Authorize(Roles="SuperAdmin")]</code> endpoints.</p>
+    </div>
+  </div>
+
+  <!-- Section 2: BRD Reputation Engine Weightings -->
+  <div class="theme-surface border rounded-3xl p-6 shadow-sm space-y-6">
+    <div class="flex items-center justify-between border-b pb-4 border-slate-100 dark:border-slate-800">
+      <div>
+        <h3 class="text-sm font-extrabold theme-text-primary">Reputation Engine Point Multipliers</h3>
+        <p class="text-xs theme-text-muted">Scoring formulas rewarding quality participation and peer-voted solutions</p>
+      </div>
+      <span class="px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-600 text-xs font-bold">
+        BRD Gamification
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      
+      <div class="p-4 rounded-2xl theme-surface-subtle border space-y-2">
+        <div class="text-[11px] font-bold theme-text-muted">Accepted Answer Reward</div>
+        <div class="flex items-center space-x-2">
+          <input type="number" [(ngModel)]="backoffice.settings().reputationWeights.answerAccepted" class="w-20 px-3 py-1.5 theme-input rounded-xl text-xs font-bold">
+          <span class="text-xs font-bold text-emerald-500">+{{ backoffice.settings().reputationWeights.answerAccepted }} pts</span>
+        </div>
+        <p class="text-[10px] theme-text-muted">Credited to author when response is verified by questioner.</p>
+      </div>
+
+      <div class="p-4 rounded-2xl theme-surface-subtle border space-y-2">
+        <div class="text-[11px] font-bold theme-text-muted">Upvote Received</div>
+        <div class="flex items-center space-x-2">
+          <input type="number" [(ngModel)]="backoffice.settings().reputationWeights.upvoteReceived" class="w-20 px-3 py-1.5 theme-input rounded-xl text-xs font-bold">
+          <span class="text-xs font-bold text-blue-500">+{{ backoffice.settings().reputationWeights.upvoteReceived }} pts</span>
+        </div>
+        <p class="text-[10px] theme-text-muted">Awarded per positive community vote.</p>
+      </div>
+
+      <div class="p-4 rounded-2xl theme-surface-subtle border space-y-2">
+        <div class="text-[11px] font-bold theme-text-muted">Question Submission</div>
+        <div class="flex items-center space-x-2">
+          <input type="number" [(ngModel)]="backoffice.settings().reputationWeights.questionAsked" class="w-20 px-3 py-1.5 theme-input rounded-xl text-xs font-bold">
+          <span class="text-xs font-bold text-amber-500">+{{ backoffice.settings().reputationWeights.questionAsked }} pts</span>
+        </div>
+        <p class="text-[10px] theme-text-muted">Awarded for asking thoughtful study questions.</p>
+      </div>
+
+      <div class="p-4 rounded-2xl theme-surface-subtle border space-y-2">
+        <div class="text-[11px] font-bold theme-text-muted">Answer Submission</div>
+        <div class="flex items-center space-x-2">
+          <input type="number" [(ngModel)]="backoffice.settings().reputationWeights.answerSubmitted" class="w-20 px-3 py-1.5 theme-input rounded-xl text-xs font-bold">
+          <span class="text-xs font-bold text-purple-500">+{{ backoffice.settings().reputationWeights.answerSubmitted }} pts</span>
+        </div>
+        <p class="text-[10px] theme-text-muted">Initial credit upon answering.</p>
+      </div>
+
+      <div class="p-4 rounded-2xl theme-surface-subtle border space-y-2">
+        <div class="text-[11px] font-bold theme-text-muted">Downvote Penalty</div>
+        <div class="flex items-center space-x-2">
+          <input type="number" [(ngModel)]="backoffice.settings().reputationWeights.downvotePenalty" class="w-20 px-3 py-1.5 theme-input rounded-xl text-xs font-bold">
+          <span class="text-xs font-bold text-rose-500">-{{ backoffice.settings().reputationWeights.downvotePenalty }} pts</span>
+        </div>
+        <p class="text-[10px] theme-text-muted">Subtracted for low quality or irrelevant posts.</p>
+      </div>
+
+    </div>
+
+    <div class="flex justify-end pt-2">
+      <button (click)="saveReputationWeights()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold shadow-md transition hover-lift">
+        Save Reputation Rules
+      </button>
+    </div>
+  </div>
+
+  <!-- Section 3: Data Management & State Reset -->
+  <div class="theme-surface border rounded-3xl p-6 shadow-sm space-y-4">
+    <h3 class="text-sm font-extrabold text-rose-500 border-b pb-3 border-slate-100 dark:border-slate-800">
+      Administrative Maintenance & Demo Reset
+    </h3>
+    <p class="text-xs theme-text-muted">
+      If you wish to test fresh sign-ups, wipe bans, or reset all platform telemetry back to official seed benchmarks:
+    </p>
+    <div class="flex items-center space-x-3 pt-2">
+      <button (click)="resetAllState()" class="px-4 py-2 bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 border border-rose-500/20 rounded-xl text-xs font-bold transition hover-lift">
+        <i class="fa-solid fa-rotate-left mr-1.5"></i>
+        <span>Reset State to Initial Defaults</span>
+      </button>
+    </div>
+  </div>
+
+</div>

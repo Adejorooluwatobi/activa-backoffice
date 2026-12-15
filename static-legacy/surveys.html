@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Survey & Recommendation Studio — Activa Backoffice</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/activa_logo_mark.jpg">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {} }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/admin-custom.css">
+</head>
+<body class="h-full flex flex-col font-sans select-none overflow-hidden transition-colors duration-200">
+
+  <!-- Header -->
+  <div id="admin-header"></div>
+
+  <!-- Shell: Sidebar + Content -->
+  <div class="flex flex-1 overflow-hidden relative">
+    
+    <!-- Sidebar -->
+    <div id="admin-sidebar"></div>
+
+    <!-- Main Viewport -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-8">
+      <div class="max-w-5xl mx-auto space-y-6">
+        
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-6 border-slate-200 dark:border-slate-800">
+          <div>
+            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-xs font-bold uppercase tracking-wider mb-2">
+              <i class="fa-solid fa-clipboard-question"></i>
+              <span>Onboarding Survey Engine</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold theme-text-primary tracking-tight">
+              Survey & Recommendation Studio
+            </h1>
+            <p class="text-xs sm:text-sm theme-text-muted mt-1">
+              Configure onboarding questionnaire prompts and category tag weightings that recommend relevant communities to new sign-ups.
+            </p>
+          </div>
+
+          <div class="flex items-center space-x-3 shrink-0">
+            <button onclick="toggleNewQuestionModal(true)" 
+                    class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white rounded-xl text-xs font-bold shadow-md transition hover-lift flex items-center space-x-2">
+              <i class="fa-solid fa-plus text-xs"></i>
+              <span>Add Survey Question</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- System Architecture Callout -->
+        <div class="p-4 rounded-3xl theme-surface border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-wand-magic-sparkles text-base"></i>
+            </div>
+            <div>
+              <div class="font-bold theme-text-primary">Algorithmic Recommendation Pipeline</div>
+              <div class="text-[11px] theme-text-muted">Options mapped to Category Tags directly feed <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[10px]">GetRecommendedGroupsQuery</code> upon user registration.</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 font-bold text-[10px] shrink-0">
+            Active in Onboarding
+          </span>
+        </div>
+
+        <!-- Questions List -->
+        <div id="surveyQuestionsContainer" class="space-y-4">
+          <!-- Dynamically populated -->
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Create Question Modal -->
+  <div id="newQuestionModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="toggleNewQuestionModal(false)"></div>
+    <div class="theme-surface border rounded-3xl p-6 shadow-2xl max-w-xl w-full relative z-10 animate-fade-in space-y-4 max-h-[90vh] flex flex-col">
+      
+      <div class="flex items-center justify-between border-b pb-3 border-slate-200 dark:border-slate-800">
+        <h3 class="text-sm font-extrabold theme-text-primary flex items-center space-x-2">
+          <i class="fa-solid fa-circle-question text-amber-500"></i>
+          <span>Create Onboarding Survey Question</span>
+        </h3>
+        <button onclick="toggleNewQuestionModal(false)" class="p-1 theme-text-muted hover:theme-text-primary">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 overflow-y-auto flex-1 p-1">
+        
+        <!-- Question Text -->
+        <div class="space-y-1.5">
+          <label class="text-[11px] font-bold theme-text-primary">Question Prompt</label>
+          <input type="text" id="newPromptInput" placeholder="e.g. What primary area of community study excites you?" 
+                 class="w-full px-3 py-2 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-amber-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Type -->
+          <div class="space-y-1.5">
+            <label class="text-[11px] font-bold theme-text-primary">Question Type</label>
+            <select id="newTypeSelect" class="w-full px-3 py-2 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-amber-500">
+              <option value="SingleChoice">Single Choice (Radio)</option>
+              <option value="MultiChoice">Multiple Choice (Checkboxes)</option>
+              <option value="Text">Freeform Text</option>
+            </select>
+          </div>
+
+          <!-- Sort Order -->
+          <div class="space-y-1.5">
+            <label class="text-[11px] font-bold theme-text-primary">Step Sort Order</label>
+            <input type="number" id="newSortOrderInput" value="4" min="1" 
+                   class="w-full px-3 py-2 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-amber-500">
+          </div>
+        </div>
+
+        <!-- Dynamic Options Section -->
+        <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold theme-text-primary">Question Options & Category Tag Map</label>
+            <button type="button" onclick="addOptionRow()" class="text-xs text-amber-500 hover:text-amber-600 font-bold">
+              + Add Option
+            </button>
+          </div>
+
+          <div id="modalOptionsList" class="space-y-2">
+            <!-- Row 1 -->
+            <div class="flex items-center space-x-2 option-row">
+              <input type="text" placeholder="Option text (e.g. Grassroots Leadership)" class="flex-1 px-3 py-2 theme-input rounded-xl text-xs opt-text">
+              <input type="text" placeholder="CategoryTag (e.g. LeadershipPrinciples)" class="w-44 px-3 py-2 theme-input rounded-xl text-xs opt-tag font-mono">
+              <button type="button" onclick="this.parentElement.remove()" class="p-2 text-rose-500 hover:text-rose-600">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <button onclick="toggleNewQuestionModal(false)" class="px-4 py-2 theme-surface border rounded-xl text-xs font-semibold theme-text-muted hover:theme-text-primary">
+          Cancel
+        </button>
+        <button onclick="saveNewSurveyQuestion()" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-white rounded-xl text-xs font-bold shadow-md transition">
+          Publish Question to API
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="admin-modals"></div>
+
+  <!-- Scripts -->
+  <script src="assets/js/admin-mockData.js"></script>
+  <script src="assets/js/admin-state.js"></script>
+  <script src="assets/js/admin-api.js"></script>
+  <script src="assets/js/admin-theme.js"></script>
+  <script src="assets/js/components/admin-header.js"></script>
+  <script src="assets/js/components/admin-sidebar.js"></script>
+  <script src="assets/js/components/admin-modals.js"></script>
+
+  <!-- Page Logic -->
+  <script>
+    function renderSurveyQuestions() {
+      const list = window.adminStore.getSurveyQuestions();
+      const container = document.getElementById('surveyQuestionsContainer');
+
+      container.innerHTML = list.map((q, idx) => `
+        <div class="theme-surface border rounded-3xl p-6 shadow-sm space-y-4 hover-lift">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-start space-x-3">
+              <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 font-extrabold text-xs flex items-center justify-center shrink-0">
+                0${q.sortOrder || idx + 1}
+              </div>
+              <div class="space-y-1">
+                <div class="text-sm font-extrabold theme-text-primary">${q.questionText}</div>
+                <div class="flex items-center space-x-2 text-[10px]">
+                  <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 font-semibold theme-text-muted">Type: ${q.questionType}</span>
+                  <span class="theme-text-muted">•</span>
+                  <span class="theme-text-muted font-mono">${q.options ? q.options.length : 0} defined choices</span>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="handleDeleteQuestion('${q.id}')" 
+                    class="p-2 theme-surface border hover:border-rose-400 text-rose-500 rounded-xl transition hover-lift text-xs" 
+                    title="Delete Question">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+
+          <!-- Options Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+            ${(q.options || []).map(opt => `
+              <div class="p-3 rounded-2xl theme-surface-subtle border flex items-center justify-between text-xs">
+                <span class="font-medium theme-text-primary truncate pr-2">${opt.optionText}</span>
+                <span class="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-mono text-[10px] font-bold shrink-0">
+                  #${opt.categoryTag}
+                </span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleNewQuestionModal(open) {
+      const m = document.getElementById('newQuestionModal');
+      if (open) {
+        m.classList.remove('hidden');
+      } else {
+        m.classList.add('hidden');
+      }
+    }
+
+    function addOptionRow() {
+      const container = document.getElementById('modalOptionsList');
+      const div = document.createElement('div');
+      div.className = 'flex items-center space-x-2 option-row';
+      div.innerHTML = `
+        <input type="text" placeholder="Option text" class="flex-1 px-3 py-2 theme-input rounded-xl text-xs opt-text">
+        <input type="text" placeholder="CategoryTag" class="w-44 px-3 py-2 theme-input rounded-xl text-xs opt-tag font-mono">
+        <button type="button" onclick="this.parentElement.remove()" class="p-2 text-rose-500 hover:text-rose-600">
+          <i class="fa-solid fa-trash-can text-xs"></i>
+        </button>
+      `;
+      container.appendChild(div);
+    }
+
+    function saveNewSurveyQuestion() {
+      const promptText = document.getElementById('newPromptInput').value.trim();
+      const qType = document.getElementById('newTypeSelect').value;
+      const sortOrder = document.getElementById('newSortOrderInput').value;
+
+      if (!promptText) {
+        alert('Please provide a question prompt.');
+        return;
+      }
+
+      const rows = document.querySelectorAll('.option-row');
+      const options = [];
+      rows.forEach(r => {
+        const text = r.querySelector('.opt-text').value.trim();
+        const tag = r.querySelector('.opt-tag').value.trim();
+        if (text) {
+          options.push({ optionText: text, categoryTag: tag || 'General' });
+        }
+      });
+
+      window.adminStore.addSurveyQuestion({
+        questionText: promptText,
+        questionType: qType,
+        sortOrder: Number(sortOrder),
+        options
+      });
+
+      window.adminModals.showToast('Published new onboarding survey question!', 'success');
+      toggleNewQuestionModal(false);
+      renderSurveyQuestions();
+    }
+
+    function handleDeleteQuestion(id) {
+      if (confirm('Delete this onboarding survey question?')) {
+        window.adminStore.deleteSurveyQuestion(id);
+        window.adminModals.showToast('Deleted survey question', 'info');
+        renderSurveyQuestions();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSurveyQuestions();
+      if (window.adminStore) {
+        window.adminStore.subscribe(renderSurveyQuestions);
+      }
+    });
+  </script>
+</body>
+</html>
