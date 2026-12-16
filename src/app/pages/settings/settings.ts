@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BackofficeService } from '../../services/backoffice.service';
@@ -15,6 +15,7 @@ export class SettingsComponent {
   public backoffice = inject(BackofficeService);
   public auth = inject(AuthService);
   private toast = inject(ToastService);
+  public showToken = signal(false);
 
   public toggleLiveApi(checked: boolean): void {
     this.backoffice.updateSettings({ useLiveApi: checked });
