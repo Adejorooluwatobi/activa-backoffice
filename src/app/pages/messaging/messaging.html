@@ -66,7 +66,13 @@
             <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
               <td class="py-3 px-4">
                 <div class="flex items-center space-x-2.5">
-                  <img [src]="msg.senderAvatarUrl" [alt]="msg.senderName" class="w-8 h-8 rounded-full object-cover shrink-0" />
+                  @if (msg.senderAvatarUrl) {
+                    <img [src]="backoffice.resolveAttachmentUrl(msg.senderAvatarUrl)" [alt]="msg.senderName" class="w-8 h-8 rounded-full object-cover shrink-0" />
+                  } @else {
+                    <div class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center shrink-0">
+                      <i class="fa-solid fa-user text-xs"></i>
+                    </div>
+                  }
                   <div>
                     <div class="font-bold theme-text-primary">{{ msg.senderName }}</div>
                     <div class="text-[11px] text-blue-600 dark:text-blue-400 font-semibold">&#64;{{ msg.senderUsername }}</div>

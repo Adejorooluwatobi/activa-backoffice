@@ -39,7 +39,13 @@ export class AuthService {
   private getStoredUser(): AdminUser | null {
     try {
       const stored = localStorage.getItem(this.USER_KEY);
-      if (stored) return JSON.parse(stored) as AdminUser;
+      if (stored) {
+        const parsed = JSON.parse(stored) as AdminUser;
+        if (parsed.avatar?.startsWith('https://images.unsplash.com/photo-1534528741775-53994a69daeb')) {
+          parsed.avatar = '';
+        }
+        return parsed;
+      }
     } catch {
       // ignore storage errors
     }
@@ -112,8 +118,7 @@ export class AuthService {
         name: res.fullName,
         email: res.email,
         role: 'SuperAdmin',
-        avatar:
-          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
+        avatar: '',
         title: 'Platform SuperAdmin'
       };
 

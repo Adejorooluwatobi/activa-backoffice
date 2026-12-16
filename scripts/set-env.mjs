@@ -13,7 +13,8 @@ let apiOrigin;
 let apiUrl;
 
 if (rawApiUrl) {
-  apiUrl = rawApiUrl.replace(/\/+$/, '');
+  const cleaned = rawApiUrl.replace(/\/+$/, '');
+  apiUrl = /\/api\/v\d+$/i.test(cleaned) ? cleaned : `${cleaned}/api/v1`;
   apiOrigin = rawApiOrigin
     ? rawApiOrigin.replace(/\/+$/, '')
     : apiUrl.replace(/\/api\/v\d+$/i, '');

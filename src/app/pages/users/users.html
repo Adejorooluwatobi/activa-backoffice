@@ -99,7 +99,13 @@
                 <!-- User Info -->
                 <td class="py-3 px-4">
                   <div class="flex items-center space-x-3">
-                    <img [src]="u.avatarUrl || 'assets/images/activa_logo_mark.jpg'" class="w-9 h-9 rounded-full object-cover ring-1 ring-slate-300 dark:ring-slate-700">
+                    @if (u.avatarUrl) {
+                      <img [src]="backoffice.resolveAttachmentUrl(u.avatarUrl)" [alt]="u.fullName" class="w-9 h-9 rounded-full object-cover ring-1 ring-slate-300 dark:ring-slate-700">
+                    } @else {
+                      <div class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center ring-1 ring-slate-300 dark:ring-slate-700 shrink-0">
+                        <i class="fa-solid fa-user text-xs"></i>
+                      </div>
+                    }
                     <div>
                       <div class="font-bold theme-text-primary text-xs flex items-center space-x-1.5">
                         <span>{{ u.fullName }}</span>

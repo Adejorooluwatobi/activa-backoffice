@@ -114,8 +114,14 @@
           <div class="text-xs font-bold theme-text-primary">{{ auth.currentAdmin()?.name || 'Administrator' }}</div>
           <div class="text-[10px] text-purple-600 dark:text-purple-400 font-semibold">{{ auth.currentAdmin()?.role || 'SuperAdmin' }}</div>
         </div>
-        <img [src]="auth.currentAdmin()?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'" 
-             alt="Admin Avatar" class="w-8 h-8 rounded-lg object-cover ring-1 ring-purple-500/40">
+        @if (auth.currentAdmin()?.avatar) {
+          <img [src]="auth.currentAdmin()?.avatar" 
+               alt="Admin Avatar" class="w-8 h-8 rounded-lg object-cover ring-1 ring-purple-500/40">
+        } @else {
+          <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center ring-1 ring-purple-500/40">
+            <i class="fa-solid fa-user text-xs"></i>
+          </div>
+        }
         <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 mr-1 hidden sm:inline"></i>
       </button>
 
