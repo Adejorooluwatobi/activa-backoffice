@@ -116,7 +116,7 @@
         <div class="text-[11px] font-bold theme-text-muted">Downvote Penalty</div>
         <div class="flex items-center space-x-2">
           <input type="number" [(ngModel)]="backoffice.settings().reputationWeights.downvotePenalty" class="w-20 px-3 py-1.5 theme-input rounded-xl text-xs font-bold">
-          <span class="text-xs font-bold text-rose-500">-{{ backoffice.settings().reputationWeights.downvotePenalty }} pts</span>
+          <span class="text-xs font-bold text-rose-500">{{ backoffice.settings().reputationWeights.downvotePenalty }} pts</span>
         </div>
         <p class="text-[10px] theme-text-muted">Subtracted for low quality or irrelevant posts.</p>
       </div>

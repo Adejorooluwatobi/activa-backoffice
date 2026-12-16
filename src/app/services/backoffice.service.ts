@@ -11,6 +11,7 @@ import {
   GroupDto,
   HashtagTrendDto,
   ModerationItem,
+  ModerationReportDto,
   PlatformMetricsDto,
   SurveyQuestion,
   UserRole
@@ -78,6 +79,9 @@ export class BackofficeService {
     this.moderationQueue().filter(m => m.status === 'Pending').length
   );
 
+  public lastError = signal<string | null>(null);
+  private inFlightRefresh: Promise<void> | null = null;
+
   public activeUsersPercentage = computed(() => {
     const m = this.metrics();
     if (!m || m.totalUsers === 0) return '0%';
@@ -86,22 +90,38 @@ export class BackofficeService {
 
   constructor() {
     if (this.authService.isAuthenticated()) {
-      this.refreshAll();
+      void this.refreshAll();
     }
   }
 
+  public resolveAttachmentUrl(url?: string | null): string {
+    if (!url) return '';
+    if (/^https?:\/\//i.test(url)) return url;
+    return `${environment.apiOrigin}${url.startsWith('/') ? '' : '/'}${url}`;
+  }
+
   public async refreshAll(): Promise<void> {
+    if (this.inFlightRefresh) {
+      return this.inFlightRefresh;
+    }
+
     this.isLoading.set(true);
-    await Promise.allSettled([
+    this.lastError.set(null);
+    this.inFlightRefresh = Promise.allSettled([
       this.refreshMetrics(),
       this.refreshUsers(),
       this.refreshGroups(),
       this.refreshChatMessages(),
       this.refreshTrends(),
+      this.refreshModerationQueue(),
       this.refreshAuditLogs(),
       this.refreshSurveys()
-    ]);
-    this.isLoading.set(false);
+    ]).then(() => {
+      this.isLoading.set(false);
+      this.inFlightRefresh = null;
+    });
+
+    return this.inFlightRefresh;
   }
 
   public async refreshMetrics(): Promise<void> {
@@ -111,7 +131,7 @@ export class BackofficeService {
       );
       this.metrics.set(m);
     } catch {
-      // ignore if unauthenticated
+      this.lastError.set('Unable to load live platform metrics from the API.');
     }
   }
 
@@ -197,6 +217,34 @@ export class BackofficeService {
     }
   }
 
+  public async refreshModerationQueue(): Promise<void> {
+    try {
+      const list = await firstValueFrom(
+        this.http.get<ModerationReportDto[]>(`${this.API_BASE}/backoffice/moderation`)
+      );
+      this.moderationQueue.set(
+        (list || []).map(r => ({
+          id: r.id,
+          targetType: r.targetType,
+          targetId: r.targetId,
+          groupName: r.groupName,
+          groupId: '',
+          bodyText: r.contentSnippet,
+          authorName: r.authorName,
+          authorEmail: r.authorEmail,
+          authorAvatar:
+            'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
+          flaggedBy: r.flaggedBy,
+          flagReason: r.flagReason,
+          flaggedAt: r.createdAt,
+          status: r.status
+        }))
+      );
+    } catch {
+      // ignore if endpoint unavailable
+    }
+  }
+
   public async refreshSurveys(): Promise<void> {
     try {
       const list = await firstValueFrom(
@@ -233,13 +281,17 @@ export class BackofficeService {
     }
   }
 
-  public updateUserRole(userId: string, newRole: UserRole): boolean {
-    const list = this.users();
-    const target = list.find(u => u.id === userId);
-    if (!target) return false;
-    target.role = newRole;
-    this.users.set([...list]);
-    return true;
+  public async updateUserRole(userId: string, newRole: UserRole): Promise<boolean> {
+    const apiRole = newRole === 'SuperAdmin' ? 'SuperAdmin' : 'Member';
+    try {
+      await firstValueFrom(
+        this.http.put(`${this.API_BASE}/backoffice/users/${userId}/role`, { role: apiRole })
+      );
+      await Promise.all([this.refreshUsers(), this.refreshAuditLogs()]);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   public async deleteChatMessage(messageId: string, reason = 'Moderated by SuperAdmin'): Promise<boolean> {
@@ -279,72 +331,96 @@ export class BackofficeService {
     }
   }
 
-  public toggleGroupSuspension(groupId: string): void {
-    const list = this.groups();
-    const target = list.find(g => g.id === groupId);
-    if (target) {
-      target.status = target.status === 'Active' ? 'Suspended' : 'Active';
-      this.groups.set([...list]);
-    }
-  }
-
-  public dismissModerationItem(itemId: string): void {
-    this.moderationQueue.update(list =>
-      list.map(m => (m.id === itemId ? { ...m, status: 'Dismissed' as const } : m))
-    );
-  }
-
-  public async deleteModeratedContent(itemId: string): Promise<void> {
-    const item = this.moderationQueue().find(m => m.id === itemId);
-    if (!item) return;
+  public async toggleGroupSuspension(groupId: string): Promise<boolean> {
+    const group = this.groups().find(g => g.id === groupId);
+    if (!group) return false;
+    const action = group.status === 'Active' ? 'archive' : 'unarchive';
     try {
       await firstValueFrom(
-        this.http.delete(
-          `${this.API_BASE}/backoffice/discussions/${item.targetType}/${item.targetId}?reason=${encodeURIComponent(item.flagReason)}`
-        )
+        this.http.post(`${this.API_BASE}/backoffice/groups/${groupId}/${action}`, {})
       );
-      this.moderationQueue.update(list =>
-        list.map(m => (m.id === itemId ? { ...m, status: 'Deleted' as const } : m))
-      );
-      await this.refreshAuditLogs();
+      await Promise.all([this.refreshGroups(), this.refreshMetrics(), this.refreshAuditLogs()]);
+      return true;
     } catch {
-      // ignore
+      return false;
     }
   }
 
-  public async addSurveyQuestion(req: CreateSurveyQuestionRequest): Promise<void> {
+  public async dismissModerationItem(itemId: string, reason?: string): Promise<boolean> {
+    try {
+      await firstValueFrom(
+        this.http.post(`${this.API_BASE}/backoffice/moderation/${itemId}/dismiss`, {
+          reason: reason || 'Content deemed within community guidelines'
+        })
+      );
+      await Promise.all([this.refreshModerationQueue(), this.refreshAuditLogs()]);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  public async deleteModeratedContent(itemId: string, customReason?: string): Promise<boolean> {
+    const item = this.moderationQueue().find(m => m.id === itemId);
+    if (!item) return false;
+    const reason = (customReason || item.flagReason || 'Policy violation').trim();
+    try {
+      await firstValueFrom(
+        this.http.post(`${this.API_BASE}/backoffice/moderation/${itemId}/delete`, { reason })
+      );
+      await Promise.all([
+        this.refreshModerationQueue(),
+        this.refreshChatMessages(),
+        this.refreshMetrics(),
+        this.refreshAuditLogs()
+      ]);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  public async addSurveyQuestion(req: CreateSurveyQuestionRequest): Promise<boolean> {
     try {
       await firstValueFrom(
         this.http.post(`${this.API_BASE}/backoffice/surveys/questions`, req)
       );
       await Promise.all([this.refreshSurveys(), this.refreshAuditLogs()]);
+      return true;
     } catch {
-      // ignore
+      return false;
     }
   }
 
-  public deleteSurveyQuestion(id: string): void {
-    this.surveyQuestions.update(list => list.filter(q => q.id !== id));
+  public async deleteSurveyQuestion(id: string): Promise<boolean> {
+    try {
+      await firstValueFrom(
+        this.http.delete(`${this.API_BASE}/backoffice/surveys/questions/${id}`)
+      );
+      await Promise.all([this.refreshSurveys(), this.refreshAuditLogs()]);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   public toggleGroupVerified(groupId: string): void {
     this.toggleGroupVerification(groupId);
   }
 
-  public toggleGroupSuspended(groupId: string): void {
-    this.toggleGroupSuspension(groupId);
+  public async toggleGroupSuspended(groupId: string): Promise<boolean> {
+    return this.toggleGroupSuspension(groupId);
   }
 
-  public moderateItem(
+  public async moderateItem(
     itemId: string,
     status: 'Dismissed' | 'Deleted',
-    _reason?: string
-  ): void {
+    reason?: string
+  ): Promise<boolean> {
     if (status === 'Dismissed') {
-      this.dismissModerationItem(itemId);
-    } else {
-      this.deleteModeratedContent(itemId);
+      return this.dismissModerationItem(itemId, reason);
     }
+    return this.deleteModeratedContent(itemId, reason);
   }
 
   public updateSettings(newSettings: Partial<AdminSettings>): void {

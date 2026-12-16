@@ -178,12 +178,18 @@
                 <td class="py-3 px-4 text-right">
                   <div class="flex items-center justify-end space-x-2">
                     @if (u.isActive) {
-                      <button (click)="openBanModal(u)" 
-                              class="px-2.5 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 rounded-xl text-xs font-semibold transition hover-lift"
-                              title="Suspend User Account">
-                        <i class="fa-solid fa-user-slash mr-1"></i>
-                        <span>Suspend</span>
-                      </button>
+                      @if (u.role !== 'SuperAdmin') {
+                        <button (click)="openBanModal(u)" 
+                                class="px-2.5 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 rounded-xl text-xs font-semibold transition hover-lift"
+                                title="Suspend User Account">
+                          <i class="fa-solid fa-user-slash mr-1"></i>
+                          <span>Suspend</span>
+                        </button>
+                      } @else {
+                        <span class="px-2.5 py-1.5 rounded-xl text-[10px] font-bold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                          Protected
+                        </span>
+                      }
                     } @else {
                       <button (click)="handleUnban(u)" 
                               class="px-2.5 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-xl text-xs font-semibold transition hover-lift"

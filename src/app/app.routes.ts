@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { LayoutComponent } from './shared/layout/layout';
-import { adminGuard } from './guards/admin.guard';
+import { adminChildGuard, adminGuard } from './guards/admin.guard';
 import { guestGuard } from './guards/guest.guard';
 
 export const routes: Routes = [
@@ -19,6 +19,7 @@ export const routes: Routes = [
     path: '',
     component: LayoutComponent,
     canActivate: [adminGuard],
+    canActivateChild: [adminChildGuard],
     children: [
       {
         path: 'dashboard',

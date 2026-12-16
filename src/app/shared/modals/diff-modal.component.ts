@@ -53,17 +53,25 @@ export class DiffModalComponent {
   @Input() afterJson: string | null = null;
   @Output() close = new EventEmitter<void>();
 
+  private escapeHtml(raw: string): string {
+    return raw
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
   public format(data: string | null): string {
     if (!data) return '<span class="text-slate-500 italic">None (Created or Empty)</span>';
     try {
       const obj = typeof data === 'string' ? JSON.parse(data) : data;
-      return JSON.stringify(obj, null, 2)
-        .replace(/"(.*?)":/g, '<span class="text-sky-400">"$1"</span>:')
-        .replace(/: "(.*?)"/g, ': <span class="text-emerald-300">"$1"</span>')
-        .replace(/: (\d+)/g, ': <span class="text-amber-300">$1</span>')
-        .replace(/: (true|false)/g, ': <span class="text-pink-400">$1</span>');
+      const escaped = this.escapeHtml(JSON.stringify(obj, null, 2));
+      return escaped
+        .replace(/"([^"\\]*(?:\\.[^"\\]*)*)":/g, '<span class="text-sky-400">"$1"</span>:')
+        .replace(/: "([^"\\]*(?:\\.[^"\\]*)*)"/g, ': <span class="text-emerald-300">"$1"</span>')
+        .replace(/: (-?\d+(?:\.\d+)?)/g, ': <span class="text-amber-300">$1</span>')
+        .replace(/: (true|false|null)/g, ': <span class="text-pink-400">$1</span>');
     } catch {
-      return data;
+      return this.escapeHtml(String(data));
     }
   }
 }

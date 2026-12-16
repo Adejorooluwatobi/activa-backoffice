@@ -41,11 +41,15 @@ export class GroupsComponent {
     this.toast.info(`Updated verification for "${group.name}"`);
   }
 
-  public toggleSuspended(group: GroupDto): void {
-    const action = group.status === 'Active' ? 'Freeze' : 'Resume';
+  public async toggleSuspended(group: GroupDto): Promise<void> {
+    const action = group.status === 'Active' ? 'Archive / Freeze' : 'Unarchive / Resume';
     if (confirm(`${action} community "${group.name}"?`)) {
-      this.backoffice.toggleGroupSuspended(group.id);
-      this.toast.success(`${action} applied to "${group.name}"`);
+      const ok = await this.backoffice.toggleGroupSuspended(group.id);
+      if (ok) {
+        this.toast.success(`${action} applied to "${group.name}"`);
+      } else {
+        this.toast.error(`Failed to update status for "${group.name}"`);
+      }
     }
   }
 }

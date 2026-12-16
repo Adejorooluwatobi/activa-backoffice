@@ -27,14 +27,48 @@
     </a>
   </div>
 
-  <!-- Center: Search Input -->
-  <div class="hidden md:flex items-center flex-1 max-w-md mx-6">
+  <!-- Center: Command Search Input (Ctrl+K) -->
+  <div class="hidden md:flex items-center flex-1 max-w-md mx-6 relative" (click)="$event.stopPropagation()">
     <div class="relative w-full">
       <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-      <input type="text" placeholder="Search users, groups, audit logs... (Ctrl+K)" 
+      <input #globalSearchInput
+             type="text"
+             [ngModel]="searchQuery()"
+             (ngModelChange)="searchQuery.set($event); isSearchOpen.set(true)"
+             (focus)="isSearchOpen.set(true)"
+             placeholder="Jump to users or communities... (Ctrl+K)" 
              class="w-full pl-9 pr-14 py-2 theme-input rounded-xl text-xs placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition">
       <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md border border-slate-200 dark:border-slate-700 font-mono">Ctrl+K</span>
     </div>
+
+    @if (isSearchOpen() && searchQuery().trim().length >= 2) {
+      <div class="absolute left-0 right-0 top-11 theme-surface rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-2.5 z-50 space-y-2 max-h-80 overflow-y-auto animate-fade-in">
+        @if (searchMatches().users.length === 0 && searchMatches().groups.length === 0) {
+          <div class="text-xs theme-text-muted text-center py-3">No matching users or communities</div>
+        } @else {
+          @if (searchMatches().users.length > 0) {
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2">Users</div>
+            @for (u of searchMatches().users; track u.id) {
+              <button type="button" (click)="navigateSearch('/users')"
+                      class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between text-xs">
+                <span class="font-bold theme-text-primary truncate">{{ u.fullName }}</span>
+                <span class="text-[10px] theme-text-muted font-mono truncate ml-2">{{ u.email }}</span>
+              </button>
+            }
+          }
+          @if (searchMatches().groups.length > 0) {
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 pt-1">Communities</div>
+            @for (g of searchMatches().groups; track g.id) {
+              <button type="button" (click)="navigateSearch('/groups')"
+                      class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between text-xs">
+                <span class="font-bold theme-text-primary truncate">{{ g.name }}</span>
+                <span class="text-[10px] text-emerald-600 font-mono ml-2">{{ g.membersCount }} members</span>
+              </button>
+            }
+          }
+        }
+      </div>
+    }
   </div>
 
   <!-- Right: Environment Switcher + Moderation Alerts + Theme + Profile -->
@@ -99,7 +133,7 @@
           </div>
 
           <div class="py-1 space-y-0.5">
-            <a href="../../Activa-frontend/lecture.html" target="_blank" 
+            <a href="https://activa-web.vercel.app" target="_blank" rel="noopener noreferrer"
                class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold theme-text-primary flex items-center justify-between transition">
               <span class="flex items-center space-x-2">
                 <i class="fa-solid fa-arrow-up-right-from-square text-indigo-500"></i>
