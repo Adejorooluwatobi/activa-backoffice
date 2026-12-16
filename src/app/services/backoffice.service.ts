@@ -232,8 +232,7 @@ export class BackofficeService {
           bodyText: r.contentSnippet,
           authorName: r.authorName,
           authorEmail: r.authorEmail,
-          authorAvatar:
-            'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
+          authorAvatar: '',
           flaggedBy: r.flaggedBy,
           flagReason: r.flagReason,
           flaggedAt: r.createdAt,

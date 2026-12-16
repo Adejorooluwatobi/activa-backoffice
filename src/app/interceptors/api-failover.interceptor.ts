@@ -15,7 +15,7 @@ function rewriteToFallback(url: string): string {
 }
 
 export const apiFailoverInterceptor: HttpInterceptorFn = (req, next) => {
-  if (environment.production) {
+  if (environment.production || !('enableRemoteFallback' in environment && environment.enableRemoteFallback)) {
     return next(req);
   }
 
