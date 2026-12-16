@@ -82,8 +82,9 @@
                 <p class="theme-text-primary break-words">{{ msg.body }}</p>
                 @if (msg.attachmentUrl) {
                   <a
-                    [href]="apiOrigin + msg.attachmentUrl"
+                    [href]="backoffice.resolveAttachmentUrl(msg.attachmentUrl)"
                     target="_blank"
+                    rel="noopener noreferrer"
                     class="inline-flex items-center space-x-1.5 mt-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-blue-600 dark:text-blue-400 font-semibold text-[11px] hover:underline"
                   >
                     <i class="fa-solid fa-paperclip"></i>

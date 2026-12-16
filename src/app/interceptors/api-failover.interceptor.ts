@@ -15,6 +15,10 @@ function rewriteToFallback(url: string): string {
 }
 
 export const apiFailoverInterceptor: HttpInterceptorFn = (req, next) => {
+  if (environment.production) {
+    return next(req);
+  }
+
   const isLocalTarget =
     req.url.startsWith(environment.apiOrigin) &&
     environment.apiOrigin !== environment.fallbackApiOrigin;

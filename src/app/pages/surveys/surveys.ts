@@ -47,10 +47,10 @@ export class SurveysComponent {
     this.newOptions.set(list);
   }
 
-  public saveQuestion(): void {
+  public async saveQuestion(): Promise<void> {
     const text = this.newPrompt().trim();
     if (!text) {
-      alert('Please specify a question prompt.');
+      this.toast.error('Please specify a question prompt.');
       return;
     }
 
@@ -62,21 +62,34 @@ export class SurveysComponent {
         sortOrder: idx + 1
       }));
 
-    this.backoffice.addSurveyQuestion({
+    if (this.newType() !== 'Text' && validOptions.length === 0) {
+      this.toast.error('Please add at least one answer option.');
+      return;
+    }
+
+    const ok = await this.backoffice.addSurveyQuestion({
       questionText: text,
       questionType: this.newType(),
       sortOrder: this.newSortOrder(),
       options: validOptions
     });
 
-    this.toast.success('Published new onboarding survey question!');
-    this.isCreateModalOpen.set(false);
+    if (ok) {
+      this.toast.success('Published new onboarding survey question!');
+      this.isCreateModalOpen.set(false);
+    } else {
+      this.toast.error('Failed to publish onboarding survey question.');
+    }
   }
 
-  public deleteQuestion(id: string): void {
+  public async deleteQuestion(id: string): Promise<void> {
     if (confirm('Delete this onboarding survey question?')) {
-      this.backoffice.deleteSurveyQuestion(id);
-      this.toast.info('Deleted survey question.');
+      const ok = await this.backoffice.deleteSurveyQuestion(id);
+      if (ok) {
+        this.toast.success('Deleted survey question.');
+      } else {
+        this.toast.error('Failed to delete survey question.');
+      }
     }
   }
 }

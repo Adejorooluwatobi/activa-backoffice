@@ -124,8 +124,9 @@
                   <div class="theme-text-primary truncate">{{ msg.body }}</div>
                   @if (msg.attachmentUrl) {
                     <a
-                      [href]="apiOrigin + msg.attachmentUrl"
+                      [href]="backoffice.resolveAttachmentUrl(msg.attachmentUrl)"
                       target="_blank"
+                      rel="noopener noreferrer"
                       class="inline-flex items-center space-x-1 text-[10px] text-blue-600 font-semibold mt-0.5 hover:underline"
                     >
                       <i class="fa-solid fa-paperclip"></i>

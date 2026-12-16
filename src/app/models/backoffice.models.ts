@@ -123,9 +123,23 @@ export interface GroupDto {
   topics: string[];
 }
 
+export interface ModerationReportDto {
+  id: string;
+  targetType: 'Question' | 'Answer' | 'ChatMessage';
+  targetId: string;
+  authorName: string;
+  authorEmail: string;
+  groupName: string;
+  contentSnippet: string;
+  flagReason: string;
+  flaggedBy: string;
+  status: 'Pending' | 'Dismissed' | 'Deleted';
+  createdAt: string;
+}
+
 export interface ModerationItem {
   id: string;
-  targetType: 'Question' | 'Answer';
+  targetType: 'Question' | 'Answer' | 'ChatMessage';
   targetId: string;
   groupName: string;
   groupId: string;

@@ -1,4 +1,4 @@
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateChildFn, CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
 import { AuthService } from '../services/auth.service';
 
@@ -12,3 +12,5 @@ export const adminGuard: CanActivateFn = () => {
 
   return router.parseUrl('/login');
 };
+
+export const adminChildGuard: CanActivateChildFn = (route, state) => adminGuard(route, state);

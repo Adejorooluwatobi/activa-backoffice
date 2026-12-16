@@ -25,16 +25,24 @@ export class ModerationComponent {
     this.activeTab.set(tab);
   }
 
-  public dismiss(item: ModerationItem): void {
-    this.backoffice.moderateItem(item.id, 'Dismissed', 'Content deemed within acceptable guidelines');
-    this.toast.info('Flag dismissed. Item marked as safe.');
+  public async dismiss(item: ModerationItem): Promise<void> {
+    const ok = await this.backoffice.moderateItem(item.id, 'Dismissed', 'Content deemed within acceptable guidelines');
+    if (ok) {
+      this.toast.success('Flag dismissed. Item marked as safe.');
+    } else {
+      this.toast.error('Failed to dismiss report.');
+    }
   }
 
-  public deleteItem(item: ModerationItem): void {
+  public async deleteItem(item: ModerationItem): Promise<void> {
     const reason = prompt(`Reason for removing this ${item.targetType}:`, 'Violation of community safety and discussion policies');
     if (reason) {
-      this.backoffice.moderateItem(item.id, 'Deleted', reason);
-      this.toast.error(`Censored & deleted ${item.targetType} from platform discussions.`);
+      const ok = await this.backoffice.moderateItem(item.id, 'Deleted', reason);
+      if (ok) {
+        this.toast.success(`Removed ${item.targetType} from platform discussions.`);
+      } else {
+        this.toast.error(`Failed to remove ${item.targetType}.`);
+      }
     }
   }
 }

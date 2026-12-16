@@ -46,8 +46,40 @@ export class AuthService {
     return null;
   }
 
+  private isTokenExpired(jwt: string): boolean {
+    try {
+      const parts = jwt.split('.');
+      if (parts.length !== 3) return true;
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(base64)) as { exp?: number };
+      if (typeof payload.exp !== 'number') return true;
+      return Date.now() >= payload.exp * 1000;
+    } catch {
+      return true;
+    }
+  }
+
   public isAuthenticated(): boolean {
-    return !!this.currentAdmin() && !!this.token();
+    const admin = this.currentAdmin();
+    const jwt = this.token();
+    if (!admin || !jwt || admin.role !== 'SuperAdmin') {
+      return false;
+    }
+    if (this.isTokenExpired(jwt)) {
+      this.clearSession();
+      return false;
+    }
+    return true;
+  }
+
+  private clearSession(): void {
+    this.setToken(null);
+    this.currentAdmin.set(null);
+    try {
+      localStorage.removeItem(this.USER_KEY);
+    } catch {
+      // ignore
+    }
   }
 
   public setToken(newToken: string | null): void {
@@ -95,14 +127,8 @@ export class AuthService {
     }
   }
 
-  public async loginAsDemoSuperAdmin(): Promise<string | null> {
-    return this.login('admin@activa.org', 'Admin123!');
-  }
-
   public logout(): void {
-    this.setToken(null);
-    this.currentAdmin.set(null);
-    localStorage.removeItem(this.USER_KEY);
+    this.clearSession();
     this.router.navigate(['/login']);
   }
 }

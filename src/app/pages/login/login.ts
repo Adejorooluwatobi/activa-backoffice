@@ -6,6 +6,7 @@ import { AuthService } from '../../services/auth.service';
 import { BackofficeService } from '../../services/backoffice.service';
 import { ThemeService } from '../../services/theme.service';
 import { ToastService } from '../../services/toast.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -20,23 +21,22 @@ export class LoginComponent {
   private router = inject(Router);
   private toast = inject(ToastService);
 
-  public email = signal<string>('admin@activa.org');
-  public password = signal<string>('Admin123!');
+  public readonly isProduction = environment.production;
+  public email = signal<string>('');
+  public password = signal<string>('');
   public showPassword = signal<boolean>(false);
   public rememberMe = signal<boolean>(true);
   public loginError = signal<string | null>(null);
   public isLoading = signal<boolean>(false);
 
-  public quickFill(role: 'superadmin' | 'moderator' | 'root'): void {
+  public quickFill(role: 'superadmin' | 'root'): void {
+    if (this.isProduction) return;
     if (role === 'superadmin') {
       this.email.set('marcus.adeyemi@activa.org');
-      this.password.set('admin123');
-    } else if (role === 'moderator') {
-      this.email.set('mod@activa.org');
-      this.password.set('mod123');
-    } else if (role === 'root') {
+      this.password.set('');
+    } else {
       this.email.set('admin@activa.org');
-      this.password.set('admin123');
+      this.password.set('');
     }
     this.loginError.set(null);
   }

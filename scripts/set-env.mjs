@@ -23,7 +23,7 @@ if (rawApiUrl) {
 }
 
 const targetPath = resolve('src/environments/environment.prod.ts');
-const fileContent = `export const environment = {\n  production: true,\n  apiOrigin: ${JSON.stringify(apiOrigin)},\n  apiUrl: ${JSON.stringify(apiUrl)}\n};\n`;
+const fileContent = `export const environment = {\n  production: true,\n  apiOrigin: ${JSON.stringify(apiOrigin)},\n  apiUrl: ${JSON.stringify(apiUrl)},\n  fallbackApiOrigin: ${JSON.stringify(apiOrigin)},\n  fallbackApiUrl: ${JSON.stringify(apiUrl)}\n};\n`;
 
 writeFileSync(targetPath, fileContent, 'utf8');
 console.log(`[set-env] Updated environment.prod.ts -> apiOrigin=${apiOrigin}, apiUrl=${apiUrl}`);

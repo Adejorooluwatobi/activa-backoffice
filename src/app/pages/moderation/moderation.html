@@ -16,8 +16,11 @@
     </div>
 
     <div class="flex items-center space-x-2 shrink-0">
-      <span class="text-xs font-bold theme-text-muted">Target Endpoint:</span>
-      <code class="text-[11px] font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border theme-text-primary">DELETE /discussions/&#123;targetType&#125;/&#123;id&#125;</code>
+      <button (click)="backoffice.refreshModerationQueue()"
+              class="px-3.5 py-2 theme-surface border rounded-xl text-xs font-bold theme-text-primary hover:border-indigo-400 transition flex items-center space-x-1.5">
+        <i class="fa-solid fa-rotate text-indigo-500"></i>
+        <span>Refresh Queue</span>
+      </button>
     </div>
   </div>
 
