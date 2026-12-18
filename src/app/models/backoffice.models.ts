@@ -54,6 +54,10 @@ export interface BackofficeGroupDto {
   chatMessageCount: number;
   isArchived: boolean;
   createdAt: string;
+  avatarUrl?: string | null;
+  bannerUrl?: string | null;
+  activityCount?: number;
+  enabledModulesCount?: number;
 }
 
 export interface BackofficeChatMessageDto {
@@ -114,6 +118,8 @@ export interface GroupDto {
   description: string;
   membersCount: number;
   lecturesCount: number;
+  activitiesCount?: number;
+  enabledModulesCount?: number;
   joinPolicy: 'Open' | 'ApprovalRequired';
   creatorName: string;
   creatorEmail: string;
@@ -177,4 +183,96 @@ export interface PaginatedList<T> {
   totalCount: number;
   hasPreviousPage: boolean;
   hasNextPage: boolean;
+}
+
+export interface AiProviderOptionDto {
+  name: string;
+  defaultModel: string;
+  endpoint: string;
+  isFreeTier: boolean;
+  zeroLocalRam: boolean;
+  isConfigured: boolean;
+  isActive: boolean;
+  notes: string;
+  isQuotaExhausted?: boolean;
+  quotaCooldownUntil?: string | null;
+  quotaStatusMessage?: string | null;
+}
+
+export interface AiSystemStatusDto {
+  activeProvider: string;
+  activeModel: string;
+  hasApiKeyConfigured: boolean;
+  zeroLocalRamMode: boolean;
+  availableProviders: AiProviderOptionDto[];
+  isFailoverActive: boolean;
+  effectiveProvider?: string | null;
+  failoverReason?: string | null;
+  fallbackChain?: string[] | null;
+  allCloudQuotasExhausted: boolean;
+  registeredToolCount: number;
+}
+
+export interface BackofficeActivitySummaryDto {
+  totalActivities: number;
+  liveCount: number;
+  draftCount: number;
+  scheduledCount: number;
+  closedCount: number;
+  totalAttempts: number;
+  avgScorePercent: number;
+}
+
+export interface BackofficeActivityItemDto {
+  id: string;
+  groupId: string;
+  groupName: string;
+  type: string;
+  title: string;
+  status: string;
+  difficulty: string;
+  pointsReward: number;
+  questionCount: number;
+  playerCount: number;
+  attemptCount: number;
+  isPrivate: boolean;
+  createdAt: string;
+}
+
+export interface BackofficeActivitiesOverviewDto {
+  summary: BackofficeActivitySummaryDto;
+  items: BackofficeActivityItemDto[];
+}
+
+export interface BackofficeDailyEngagementDto {
+  date: string;
+  attempts: number;
+  avgAccuracy: number;
+  newUsers: number;
+}
+
+export interface BackofficeCategoryBreakdownDto {
+  category: string;
+  groupsCount: number;
+  activitiesCount: number;
+  attemptsCount: number;
+}
+
+export interface BackofficeTopCommunityDto {
+  groupId: string;
+  groupName: string;
+  categoryTag: string;
+  completions: number;
+  avgAccuracy: number;
+  activitiesCount: number;
+}
+
+export interface PlatformAnalyticsDto {
+  overallAccuracyPercent: number;
+  activeRetentionRatePercent: number;
+  totalCompetitiveAttempts: number;
+  totalTeamBattles: number;
+  dailyTrend: BackofficeDailyEngagementDto[];
+  categoryBreakdown: BackofficeCategoryBreakdownDto[];
+  topCommunities: BackofficeTopCommunityDto[];
 }

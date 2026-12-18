@@ -26,6 +26,15 @@ export class DashboardComponent implements OnInit {
     this.toast.success('Live PostgreSQL telemetry refreshed!');
   }
 
+  public async resetAiFailover(): Promise<void> {
+    const ok = await this.backoffice.resetAiFailover();
+    if (ok) {
+      this.toast.success('Activa.Ai provider failover cooldowns reset!');
+    } else {
+      this.toast.error('Failed to reset AI failover cooldowns.');
+    }
+  }
+
   public async moderateMessage(msg: BackofficeChatMessageDto): Promise<void> {
     if (!confirm(`Moderate message from @${msg.senderUsername}?`)) return;
     const ok = await this.backoffice.deleteChatMessage(msg.id, 'Moderated from Backoffice Dashboard');
@@ -34,5 +43,11 @@ export class DashboardComponent implements OnInit {
     } else {
       this.toast.error('Failed to moderate message');
     }
+  }
+
+  public getTrendBarHeight(attempts: number): number {
+    const trend = this.backoffice.analytics()?.dailyTrend || [];
+    const maxVal = Math.max(1, ...trend.map(t => t.attempts));
+    return attempts > 0 ? Math.max(15, Math.round((attempts / maxVal) * 100)) : 6;
   }
 }

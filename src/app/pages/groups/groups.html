@@ -64,7 +64,7 @@
             <th class="py-3 px-4">Group & Category</th>
             <th class="py-3 px-4">Admin / Founder</th>
             <th class="py-3 px-4">Members</th>
-            <th class="py-3 px-4">Lectures</th>
+            <th class="py-3 px-4">Lectures / Activities</th>
             <th class="py-3 px-4">Join Policy</th>
             <th class="py-3 px-4">Official Badge</th>
             <th class="py-3 px-4 text-right">Governance Actions</th>
@@ -115,11 +115,14 @@
                   </div>
                 </td>
 
-                <!-- Lectures -->
+                <!-- Lectures & Activities / Modules -->
                 <td class="py-3.5 px-4 font-bold theme-text-primary">
-                  <div class="flex items-center space-x-1.5">
-                    <i class="fa-solid fa-chalkboard text-slate-400 text-xs"></i>
-                    <span>{{ g.lecturesCount }}</span>
+                  <div class="space-y-0.5">
+                    <div class="flex items-center space-x-2">
+                      <span title="Lectures"><i class="fa-solid fa-chalkboard text-slate-400 text-xs mr-1"></i>{{ g.lecturesCount }}</span>
+                      <span title="Activities" class="text-indigo-600 dark:text-indigo-400"><i class="fa-solid fa-bolt text-amber-500 text-xs mr-1"></i>{{ g.activitiesCount || 0 }}</span>
+                    </div>
+                    <div class="text-[10px] font-semibold theme-text-muted">{{ g.enabledModulesCount || 0 }} modules enabled</div>
                   </div>
                 </td>
 
