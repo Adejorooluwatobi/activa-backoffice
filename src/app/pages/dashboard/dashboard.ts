@@ -44,4 +44,10 @@ export class DashboardComponent implements OnInit {
       this.toast.error('Failed to moderate message');
     }
   }
+
+  public getTrendBarHeight(attempts: number): number {
+    const trend = this.backoffice.analytics()?.dailyTrend || [];
+    const maxVal = Math.max(1, ...trend.map(t => t.attempts));
+    return attempts > 0 ? Math.max(15, Math.round((attempts / maxVal) * 100)) : 6;
+  }
 }

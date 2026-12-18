@@ -243,3 +243,36 @@ export interface BackofficeActivitiesOverviewDto {
   summary: BackofficeActivitySummaryDto;
   items: BackofficeActivityItemDto[];
 }
+
+export interface BackofficeDailyEngagementDto {
+  date: string;
+  attempts: number;
+  avgAccuracy: number;
+  newUsers: number;
+}
+
+export interface BackofficeCategoryBreakdownDto {
+  category: string;
+  groupsCount: number;
+  activitiesCount: number;
+  attemptsCount: number;
+}
+
+export interface BackofficeTopCommunityDto {
+  groupId: string;
+  groupName: string;
+  categoryTag: string;
+  completions: number;
+  avgAccuracy: number;
+  activitiesCount: number;
+}
+
+export interface PlatformAnalyticsDto {
+  overallAccuracyPercent: number;
+  activeRetentionRatePercent: number;
+  totalCompetitiveAttempts: number;
+  totalTeamBattles: number;
+  dailyTrend: BackofficeDailyEngagementDto[];
+  categoryBreakdown: BackofficeCategoryBreakdownDto[];
+  topCommunities: BackofficeTopCommunityDto[];
+}

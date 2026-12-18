@@ -16,6 +16,7 @@ import {
   HashtagTrendDto,
   ModerationItem,
   ModerationReportDto,
+  PlatformAnalyticsDto,
   PlatformMetricsDto,
   SurveyQuestion,
   UserRole
@@ -74,6 +75,7 @@ export class BackofficeService {
     avgScorePercent: 0
   });
   public activities = signal<BackofficeActivityItemDto[]>([]);
+  public analytics = signal<PlatformAnalyticsDto | null>(null);
   public isLoading = signal<boolean>(false);
 
   public settings = signal<AdminSettings>({
@@ -132,7 +134,8 @@ export class BackofficeService {
       this.refreshAuditLogs(),
       this.refreshSurveys(),
       this.refreshAiStatus(),
-      this.refreshActivities()
+      this.refreshActivities(),
+      this.refreshAnalytics()
     ]).then(() => {
       this.isLoading.set(false);
       this.inFlightRefresh = null;
@@ -149,6 +152,17 @@ export class BackofficeService {
       this.metrics.set(m);
     } catch {
       this.lastError.set('Unable to load live platform metrics from the API.');
+    }
+  }
+
+  public async refreshAnalytics(): Promise<void> {
+    try {
+      const data = await firstValueFrom(
+        this.http.get<PlatformAnalyticsDto>(`${this.API_BASE}/backoffice/analytics`)
+      );
+      this.analytics.set(data);
+    } catch {
+      // ignore if endpoint unavailable
     }
   }
 
