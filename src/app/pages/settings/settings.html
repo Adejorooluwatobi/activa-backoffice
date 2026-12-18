@@ -70,6 +70,70 @@
     </div>
   </div>
 
+  <!-- Section 1.5: Activa.Ai Multi-Provider Engine & Failover Monitor -->
+  <div class="theme-surface border rounded-3xl p-6 shadow-sm space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-4 border-slate-100 dark:border-slate-800">
+      <div>
+        <h3 class="text-sm font-extrabold theme-text-primary flex items-center space-x-2">
+          <i class="fa-solid fa-microchip text-indigo-500"></i>
+          <span>Activa.Ai Engine &amp; Failover Monitor</span>
+        </h3>
+        <p class="text-xs theme-text-muted">
+          Live status of configured LLM providers (Gemini, Groq, GitHub Models, OpenAI, Ollama) and Copilot tool modules.
+        </p>
+      </div>
+      <div class="flex items-center space-x-2 shrink-0">
+        <button
+          type="button"
+          (click)="refreshAiStatus()"
+          class="px-3 py-1.5 rounded-xl theme-surface-subtle border text-xs font-bold theme-text-primary hover:border-indigo-400 cursor-pointer"
+        >
+          <i class="fa-solid fa-rotate mr-1 text-indigo-500"></i> Refresh
+        </button>
+        <button
+          type="button"
+          (click)="resetAiFailover()"
+          class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold hover:bg-amber-500/25 cursor-pointer"
+        >
+          Reset Failover Cooldowns
+        </button>
+      </div>
+    </div>
+
+    @if (backoffice.aiStatus(); as ai) {
+      @if (ai.isFailoverActive && ai.failoverReason) {
+        <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-semibold">
+          <i class="fa-solid fa-triangle-exclamation mr-1.5"></i>
+          {{ ai.failoverReason }}
+        </div>
+      }
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        @for (p of ai.availableProviders; track p.name) {
+          <div class="p-3.5 rounded-2xl theme-surface-subtle border space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold theme-text-primary">{{ p.name }}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                    [ngClass]="p.isQuotaExhausted ? 'bg-amber-500/15 text-amber-600' : (p.isConfigured ? 'bg-emerald-500/15 text-emerald-600' : 'bg-slate-200 dark:bg-slate-800 theme-text-muted')">
+                {{ p.isQuotaExhausted ? 'Cooldown' : (p.isConfigured ? (p.isActive ? 'Active' : 'Ready') : 'Not Set') }}
+              </span>
+            </div>
+            <div class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 truncate">{{ p.defaultModel }}</div>
+            <div class="text-[10px] theme-text-muted leading-snug">{{ p.quotaStatusMessage || p.notes }}</div>
+          </div>
+        }
+      </div>
+
+      <div class="text-[11px] theme-text-muted flex flex-wrap items-center gap-3 pt-1">
+        <span>Active Model: <strong class="theme-text-primary font-mono">{{ ai.activeModel }}</strong></span>
+        <span>•</span>
+        <span>Registered Copilot Tools: <strong class="theme-text-primary">{{ ai.registeredToolCount }}</strong></span>
+      </div>
+    } @else {
+      <div class="text-xs theme-text-muted">Click Refresh to load live Activa.Ai status.</div>
+    }
+  </div>
+
   <!-- Section 2: BRD Reputation Engine Weightings -->
   <div class="theme-surface border rounded-3xl p-6 shadow-sm space-y-6">
     <div class="flex items-center justify-between border-b pb-4 border-slate-100 dark:border-slate-800">

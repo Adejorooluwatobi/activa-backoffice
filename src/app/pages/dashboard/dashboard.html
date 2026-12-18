@@ -73,6 +73,78 @@
     </a>
   </div>
 
+  <!-- Activa.Ai Engine Health & Platform Activities Strip -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <!-- Activa.Ai Health -->
+    <div class="theme-surface border rounded-2xl p-4 flex flex-col justify-between space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-microchip text-indigo-500"></i>
+          <h2 class="text-sm font-extrabold theme-text-primary">Activa.Ai Multi-Provider Engine</h2>
+        </div>
+        <div class="flex items-center space-x-2">
+          @if (backoffice.aiStatus()?.isFailoverActive) {
+            <button
+              (click)="resetAiFailover()"
+              class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-bold hover:bg-amber-500/25 cursor-pointer"
+            >
+              Reset Failover
+            </button>
+          }
+          <a routerLink="/settings" class="text-[11px] font-bold text-indigo-600 hover:underline">
+            Configure &rarr;
+          </a>
+        </div>
+      </div>
+
+      @if (backoffice.aiStatus(); as ai) {
+        <div class="flex flex-wrap items-center gap-2 text-[11px]">
+          <span class="px-2.5 py-1 rounded-full font-bold"
+                [ngClass]="ai.hasApiKeyConfigured ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'">
+            {{ ai.hasApiKeyConfigured ? (ai.effectiveProvider || ai.activeProvider) + ' • ' + ai.activeModel : 'Guided Offline Engine (No Cloud Key)' }}
+          </span>
+          <span class="px-2.5 py-1 rounded-full theme-surface-subtle border theme-text-muted font-semibold">
+            {{ ai.registeredToolCount }} Copilot Tools
+          </span>
+          @for (p of ai.availableProviders.slice(0, 4); track p.name) {
+            <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-semibold theme-surface-subtle border">
+              <span class="w-1.5 h-1.5 rounded-full"
+                    [ngClass]="p.isQuotaExhausted ? 'bg-amber-500' : (p.isConfigured ? 'bg-emerald-500' : 'bg-slate-400')"></span>
+              <span>{{ p.name }}</span>
+            </span>
+          }
+        </div>
+      } @else {
+        <div class="text-xs theme-text-muted">Checking Activa.Ai diagnostics...</div>
+      }
+    </div>
+
+    <!-- Platform Activities Engagement KPI -->
+    <a routerLink="/moderation" class="theme-surface border rounded-2xl p-4 hover:border-indigo-400 transition flex flex-col justify-between space-y-2">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-bolt text-amber-500"></i>
+          <h2 class="text-sm font-extrabold theme-text-primary">Platform Activities &amp; Studio</h2>
+        </div>
+        <span class="text-[11px] font-bold text-indigo-600">Moderate &rarr;</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center pt-1">
+        <div class="p-2 rounded-xl theme-surface-subtle border">
+          <div class="text-lg font-black text-emerald-600 dark:text-emerald-400">{{ backoffice.activitySummary().liveCount }}</div>
+          <div class="text-[10px] theme-text-muted font-semibold">Live</div>
+        </div>
+        <div class="p-2 rounded-xl theme-surface-subtle border">
+          <div class="text-lg font-black text-amber-500">{{ backoffice.activitySummary().draftCount }}</div>
+          <div class="text-[10px] theme-text-muted font-semibold">Drafts</div>
+        </div>
+        <div class="p-2 rounded-xl theme-surface-subtle border">
+          <div class="text-lg font-black theme-text-primary">{{ backoffice.activitySummary().totalAttempts }}</div>
+          <div class="text-[10px] theme-text-muted font-semibold">Completions ({{ backoffice.activitySummary().avgScorePercent }}%)</div>
+        </div>
+      </div>
+    </a>
+  </div>
+
   <!-- Middle Split Grid: Recent Group Chat & Media Oversight + Trending #Hashtags & Audit Logs -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
     <!-- Left (2 cols): Recent Group Chat & Media Oversight -->

@@ -26,6 +26,15 @@ export class DashboardComponent implements OnInit {
     this.toast.success('Live PostgreSQL telemetry refreshed!');
   }
 
+  public async resetAiFailover(): Promise<void> {
+    const ok = await this.backoffice.resetAiFailover();
+    if (ok) {
+      this.toast.success('Activa.Ai provider failover cooldowns reset!');
+    } else {
+      this.toast.error('Failed to reset AI failover cooldowns.');
+    }
+  }
+
   public async moderateMessage(msg: BackofficeChatMessageDto): Promise<void> {
     if (!confirm(`Moderate message from @${msg.senderUsername}?`)) return;
     const ok = await this.backoffice.deleteChatMessage(msg.id, 'Moderated from Backoffice Dashboard');

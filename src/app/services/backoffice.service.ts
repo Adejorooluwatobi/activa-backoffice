@@ -3,7 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import {
   AdminSettings,
+  AiSystemStatusDto,
   AuditLogDto,
+  BackofficeActivitiesOverviewDto,
+  BackofficeActivityItemDto,
+  BackofficeActivitySummaryDto,
   BackofficeChatMessageDto,
   BackofficeGroupDto,
   BackofficeUserDto,
@@ -59,6 +63,17 @@ export class BackofficeService {
   public moderationQueue = signal<ModerationItem[]>([]);
   public surveyQuestions = signal<SurveyQuestion[]>([]);
   public auditLogs = signal<AuditLogDto[]>([]);
+  public aiStatus = signal<AiSystemStatusDto | null>(null);
+  public activitySummary = signal<BackofficeActivitySummaryDto>({
+    totalActivities: 0,
+    liveCount: 0,
+    draftCount: 0,
+    scheduledCount: 0,
+    closedCount: 0,
+    totalAttempts: 0,
+    avgScorePercent: 0
+  });
+  public activities = signal<BackofficeActivityItemDto[]>([]);
   public isLoading = signal<boolean>(false);
 
   public settings = signal<AdminSettings>({
@@ -115,7 +130,9 @@ export class BackofficeService {
       this.refreshTrends(),
       this.refreshModerationQueue(),
       this.refreshAuditLogs(),
-      this.refreshSurveys()
+      this.refreshSurveys(),
+      this.refreshAiStatus(),
+      this.refreshActivities()
     ]).then(() => {
       this.isLoading.set(false);
       this.inFlightRefresh = null;
@@ -160,9 +177,11 @@ export class BackofficeService {
           id: g.id,
           name: g.name,
           category: g.categoryTag,
-          description: `${g.memberCount} members • ${g.chatMessageCount} chat messages • ${g.questionCount} Q&As`,
+          description: `${g.memberCount} members • ${g.activityCount ?? 0} activities • ${g.enabledModulesCount ?? 0} modules`,
           membersCount: g.memberCount,
           lecturesCount: g.lectureCount,
+          activitiesCount: g.activityCount ?? 0,
+          enabledModulesCount: g.enabledModulesCount ?? 0,
           joinPolicy: g.joinPolicy === 'ApprovalRequired' ? 'ApprovalRequired' : 'Open',
           creatorName: 'Community Admin',
           creatorEmail: '',
@@ -252,6 +271,71 @@ export class BackofficeService {
       this.surveyQuestions.set(list || []);
     } catch {
       // ignore
+    }
+  }
+
+  public async refreshAiStatus(): Promise<void> {
+    try {
+      const status = await firstValueFrom(
+        this.http.get<AiSystemStatusDto>(`${this.API_BASE}/ai/status`)
+      );
+      this.aiStatus.set(status);
+    } catch {
+      // ignore
+    }
+  }
+
+  public async resetAiFailover(): Promise<boolean> {
+    try {
+      const status = await firstValueFrom(
+        this.http.post<AiSystemStatusDto>(`${this.API_BASE}/ai/failover/reset`, {})
+      );
+      this.aiStatus.set(status);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  public async refreshActivities(search = '', status = 'All'): Promise<void> {
+    try {
+      const params = new URLSearchParams();
+      if (search.trim()) params.set('search', search.trim());
+      if (status && status !== 'All') params.set('status', status);
+      const qs = params.toString() ? `?${params.toString()}` : '';
+      const overview = await firstValueFrom(
+        this.http.get<BackofficeActivitiesOverviewDto>(`${this.API_BASE}/backoffice/activities${qs}`)
+      );
+      if (overview?.summary) this.activitySummary.set(overview.summary);
+      this.activities.set(overview?.items || []);
+    } catch {
+      // ignore
+    }
+  }
+
+  public async closeActivity(activityId: string, reason = 'Closed by SuperAdmin'): Promise<boolean> {
+    try {
+      await firstValueFrom(
+        this.http.post(`${this.API_BASE}/backoffice/activities/${activityId}/close`, { reason })
+      );
+      await Promise.all([this.refreshActivities(), this.refreshAuditLogs()]);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  public async deleteActivityOversight(activityId: string, reason = 'Removed by SuperAdmin'): Promise<boolean> {
+    try {
+      await firstValueFrom(
+        this.http.delete(
+          `${this.API_BASE}/backoffice/activities/${activityId}?reason=${encodeURIComponent(reason)}`
+        )
+      );
+      await Promise.all([this.refreshActivities(), this.refreshGroups(), this.refreshAuditLogs()]);
+      return true;
+    } catch {
+      return false;
     }
   }
 

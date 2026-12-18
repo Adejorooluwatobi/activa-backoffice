@@ -32,6 +32,20 @@ export class SettingsComponent {
     }
   }
 
+  public async refreshAiStatus(): Promise<void> {
+    await this.backoffice.refreshAiStatus();
+    this.toast.info('Refreshed Activa.Ai provider diagnostics.');
+  }
+
+  public async resetAiFailover(): Promise<void> {
+    const ok = await this.backoffice.resetAiFailover();
+    if (ok) {
+      this.toast.success('Activa.Ai failover cooldowns cleared!');
+    } else {
+      this.toast.error('Unable to reset AI failover cooldowns.');
+    }
+  }
+
   public saveReputationWeights(): void {
     this.backoffice.persist();
     this.toast.success('Saved reputation scoring multipliers!');
