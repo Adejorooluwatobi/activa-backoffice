@@ -2,23 +2,21 @@
 <div class="min-h-screen w-full flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-950 font-sans selection:bg-indigo-500 selection:text-white relative overflow-y-auto overflow-x-hidden transition-colors duration-200">
 
   <!-- LEFT SHOWCASE HERO PANEL (Desktop) -->
-  <div class="hidden lg:flex flex-col justify-between relative border-r border-slate-200/80 dark:border-slate-800/80 p-8 xl:p-12 overflow-y-auto"
-       style="flex: 1.1; min-height: 100vh; background: radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 40%), radial-gradient(circle at 90% 85%, rgba(168, 85, 247, 0.08) 0%, transparent 45%), linear-gradient(145deg, #0B0F19 0%, #111827 50%, #0D1322 100%);">
+  <div class="hidden lg:flex flex-col justify-between relative border-r border-slate-700/80 p-8 xl:p-12 overflow-y-auto"
+       style="flex: 1.1; min-height: 100vh; background: radial-gradient(circle at 12% 18%, rgba(88, 204, 2, 0.12) 0%, transparent 42%), linear-gradient(145deg, #1F2937 0%, #17202C 100%);">
 
-    <!-- Ambient Glow Orbs -->
-    <div class="absolute -top-32 -left-32 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+    <!-- Ambient Glow Orb -->
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-[#58CC02]/15 rounded-full blur-3xl pointer-events-none"></div>
 
     <!-- Top Branding Header -->
     <div class="relative z-10 flex items-center justify-between">
       <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 ring-2 ring-white/10">
-          <i class="fa-solid fa-layer-group text-white text-base"></i>
-        </div>
+        <img src="assets/images/activa_logo_mark.png" alt="Activa Logo"
+             class="w-10 h-10 rounded-2xl bg-[#1F2937] p-1 object-contain ring-1 ring-[#58CC02]/50 shadow-lg">
         <div>
           <div class="text-lg font-black tracking-tight text-white flex items-center space-x-2">
-            <span>Activa</span>
-            <span class="text-indigo-400 font-medium text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/30">Backoffice</span>
+            <span class="lowercase">activa</span>
+            <span class="text-[#58CC02] font-semibold text-[10px] px-2 py-0.5 rounded-full bg-[#58CC02]/15 border border-[#58CC02]/35">Backoffice</span>
           </div>
           <div class="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">System Governance Console</div>
         </div>
@@ -99,10 +97,9 @@
       <!-- Top Utility Bar (Theme + Frontend link) -->
       <div class="w-full flex items-center justify-between mb-5">
         <div class="lg:hidden flex items-center space-x-2.5">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center shadow-md">
-            <i class="fa-solid fa-layer-group text-white text-xs"></i>
-          </div>
-          <span class="font-black text-sm text-slate-900 dark:text-white tracking-tight">Activa Admin</span>
+          <img src="assets/images/activa_logo_mark.png" alt="Activa Logo"
+               class="w-8 h-8 rounded-xl bg-[#1F2937] p-0.5 object-contain ring-1 ring-[#58CC02]/50 shadow-md">
+          <span class="font-black text-sm text-slate-900 dark:text-white tracking-tight lowercase">activa admin</span>
         </div>
 
         <div class="ml-auto flex items-center space-x-2">
@@ -113,9 +110,9 @@
             <i class="fa-solid" [class.fa-sun]="themeService.isDark()" [class.fa-moon]="!themeService.isDark()"></i>
           </button>
 
-          <a href="https://activa-web.vercel.app" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 text-xs font-semibold transition">
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-indigo-500"></i>
+          <a href="https://activa-frontend.vercel.app" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-[#58CC02] text-xs font-semibold transition">
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-[#58CC02]"></i>
             <span>User Portal</span>
           </a>
         </div>
@@ -206,7 +203,7 @@
           <!-- Submit Button -->
           <button type="submit"
                   [disabled]="isLoading()"
-                  class="w-full py-2.5 px-4 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-md shadow-indigo-500/25 flex items-center justify-center space-x-2 disabled:opacity-60 transition duration-150 transform active:scale-[0.99] mt-2">
+                  class="w-full py-2.5 px-4 rounded-xl font-bold text-xs text-white bg-[#58CC02] hover:bg-[#46A302] shadow-md shadow-[#58CC02]/25 flex items-center justify-center space-x-2 disabled:opacity-60 transition duration-150 transform active:scale-[0.99] mt-2">
             @if (isLoading()) {
               <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
               <span>Verifying Credentials...</span>

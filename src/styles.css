@@ -3,12 +3,14 @@
 :root {
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
-  --activa-blue: #1d4ed8;
-  --activa-indigo: #6366f1;
-  --activa-purple: #7c3aed;
-  --activa-orange: #f97316;
+  --activa-primary: #58cc02;
+  --activa-primary-hover: #46a302;
+  --activa-bg: #1f2937;
+  --activa-card: #374151;
+  --activa-muted: #6b7280;
+  --activa-surface-text: #f9fafb;
+  --activa-emerald: #58cc02;
   --activa-amber: #fbbf24;
-  --activa-emerald: #10b981;
   --activa-rose: #f43f5e;
 }
 
@@ -24,110 +26,110 @@ body {
 
 /* Light Mode Defaults */
 html:not(.dark) body {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: #f9fafb;
+  color: #1f2937;
 }
 
 html:not(.dark) .theme-surface {
   background-color: #ffffff;
-  border-color: #e2e8f0;
+  border-color: #e5e7eb;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
 }
 
 html:not(.dark) .theme-surface-subtle {
-  background-color: #f1f5f9;
-  border-color: #e2e8f0;
+  background-color: #f3f4f6;
+  border-color: #e5e7eb;
 }
 
 html:not(.dark) .theme-header {
-  background-color: rgba(255, 255, 255, 0.96);
-  border-color: #e2e8f0;
+  background-color: rgba(249, 250, 251, 0.96);
+  border-color: #e5e7eb;
 }
 
 html:not(.dark) .theme-sidebar {
   background-color: #ffffff;
-  border-color: #e2e8f0;
+  border-color: #e5e7eb;
 }
 
 html:not(.dark) .theme-text-primary {
-  color: #0f172a;
+  color: #1f2937;
 }
 
 html:not(.dark) .theme-text-muted {
-  color: #64748b;
+  color: #6b7280;
 }
 
 html:not(.dark) .theme-input {
   background-color: #ffffff;
-  border-color: #cbd5e1;
-  color: #0f172a;
+  border-color: #d1d5db;
+  color: #1f2937;
 }
 
 html:not(.dark) .theme-input:focus {
-  border-color: #6366f1;
+  border-color: #58cc02;
 }
 
 html:not(.dark) .theme-table-header {
-  background-color: #f8fafc;
-  color: #475569;
+  background-color: #f9fafb;
+  color: #6b7280;
 }
 
 html:not(.dark) .theme-table-row:hover {
-  background-color: #f8fafc;
+  background-color: #f3f4f6;
 }
 
-/* Dark Mode Defaults */
+/* Dark Mode Defaults (#1F2937 base, #374151 cards, #6B7280 muted, #F9FAFB text, #58CC02 accent) */
 html.dark body {
-  background-color: #0b1120;
-  color: #f8fafc;
+  background-color: #1f2937;
+  color: #f9fafb;
 }
 
 html.dark .theme-surface {
-  background-color: #0f172a;
-  border-color: #1e293b;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+  background-color: #374151;
+  border-color: #4b5563;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
 }
 
 html.dark .theme-surface-subtle {
-  background-color: #0b1120;
-  border-color: #1e293b;
+  background-color: #283344;
+  border-color: #4b5563;
 }
 
 html.dark .theme-header {
-  background-color: rgba(15, 23, 42, 0.95);
-  border-color: #1e293b;
+  background-color: rgba(31, 41, 55, 0.95);
+  border-color: #374151;
 }
 
 html.dark .theme-sidebar {
-  background-color: #0f172a;
-  border-color: #1e293b;
+  background-color: #1f2937;
+  border-color: #374151;
 }
 
 html.dark .theme-text-primary {
-  color: #f8fafc;
+  color: #f9fafb;
 }
 
 html.dark .theme-text-muted {
-  color: #94a3b8;
+  color: #9ca3af;
 }
 
 html.dark .theme-input {
-  background-color: #0b1120;
-  border-color: #1e293b;
-  color: #f8fafc;
+  background-color: #283344;
+  border-color: #4b5563;
+  color: #f9fafb;
 }
 
 html.dark .theme-input:focus {
-  border-color: #6366f1;
+  border-color: #58cc02;
 }
 
 html.dark .theme-table-header {
-  background-color: #0b1120;
-  color: #94a3b8;
+  background-color: #283344;
+  color: #9ca3af;
 }
 
 html.dark .theme-table-row:hover {
-  background-color: rgba(30, 41, 59, 0.5);
+  background-color: rgba(55, 65, 81, 0.65);
 }
 
 /* Custom Scrollbars */
@@ -154,13 +156,13 @@ html.dark ::-webkit-scrollbar-thumb {
   border-radius: 9999px;
 }
 
-/* Gradients */
+/* Brand Accents (#58CC02) */
 .bg-activa-gradient {
-  background: linear-gradient(135deg, #1d4ed8 0%, #6366f1 50%, #7c3aed 100%);
+  background: #58cc02;
 }
 
 .bg-activa-admin-badge {
-  background: linear-gradient(135deg, #4338ca 0%, #6366f1 50%, #8b5cf6 100%);
+  background: #58cc02;
 }
 
 .bg-activa-swoosh {
