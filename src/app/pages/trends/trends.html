@@ -15,7 +15,7 @@
         [ngModel]="searchTerm()"
         (ngModelChange)="searchTerm.set($event)"
         placeholder="Filter #trends..."
-        class="w-full pl-9 pr-4 py-2 theme-input rounded-full border text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+        class="w-full pl-9 pr-4 py-2 theme-input rounded-full border text-xs focus:outline-none focus:ring-2 focus:ring-activa-500/30"
       />
     </div>
   </div>
@@ -41,12 +41,12 @@
         @for (trend of filteredTrends(); track trend.tag) {
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
             <td class="py-3 px-4">
-              <span class="font-extrabold text-sm text-blue-600 dark:text-blue-400">
+              <span class="font-extrabold text-sm text-activa-700 dark:text-activa-400">
                 #{{ trend.displayTag }}
               </span>
             </td>
             <td class="py-3 px-4 text-center">
-              <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold">
+              <span class="px-2.5 py-0.5 rounded-full bg-activa-500/10 text-activa-700 dark:text-activa-400 font-bold">
                 {{ trend.usageCount }}
               </span>
             </td>

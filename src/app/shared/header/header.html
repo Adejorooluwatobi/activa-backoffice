@@ -36,7 +36,7 @@
              (ngModelChange)="searchQuery.set($event); isSearchOpen.set(true)"
              (focus)="isSearchOpen.set(true)"
              placeholder="Jump to users or communities... (Ctrl+K)" 
-             class="w-full pl-9 pr-14 py-2 theme-input rounded-xl text-xs placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition">
+             class="w-full pl-9 pr-14 py-2 theme-input rounded-xl text-xs placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-activa-500 transition">
       <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md border border-slate-200 dark:border-slate-700 font-mono">Ctrl+K</span>
     </div>
 
@@ -111,13 +111,13 @@
               class="flex items-center space-x-2 p-1 pl-2 rounded-xl theme-surface-subtle hover:border-slate-400 dark:hover:border-slate-600 border transition hover-lift">
         <div class="text-right hidden lg:block leading-tight">
           <div class="text-xs font-bold theme-text-primary">{{ auth.currentAdmin()?.name || 'Administrator' }}</div>
-          <div class="text-[10px] text-purple-600 dark:text-purple-400 font-semibold">{{ auth.currentAdmin()?.role || 'SuperAdmin' }}</div>
+          <div class="text-[10px] text-activa-700 dark:text-activa-400 font-semibold">{{ auth.currentAdmin()?.role || 'SuperAdmin' }}</div>
         </div>
         @if (auth.currentAdmin()?.avatar) {
           <img [src]="auth.currentAdmin()?.avatar" 
-               alt="Admin Avatar" class="w-8 h-8 rounded-lg object-cover ring-1 ring-purple-500/40">
+               alt="Admin Avatar" class="w-8 h-8 rounded-lg object-cover ring-1 ring-activa-500/40">
         } @else {
-          <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center ring-1 ring-purple-500/40">
+          <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center ring-1 ring-activa-500/40">
             <i class="fa-solid fa-user text-xs"></i>
           </div>
         }
@@ -131,7 +131,7 @@
           <div class="p-3 border-b border-slate-100 dark:border-slate-800">
             <div class="text-xs font-bold theme-text-primary">{{ auth.currentAdmin()?.name || 'Administrator' }}</div>
             <div class="text-[11px] theme-text-muted truncate">{{ auth.currentAdmin()?.email || 'admin@activa.org' }}</div>
-            <div class="mt-2 inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-600 dark:text-purple-400 text-[10px] font-bold">
+            <div class="mt-2 inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-activa-500/15 text-activa-700 dark:text-activa-400 text-[10px] font-bold">
               <i class="fa-solid fa-crown text-[9px]"></i>
               <span>Global {{ auth.currentAdmin()?.role || 'SuperAdmin' }}</span>
             </div>
@@ -141,7 +141,7 @@
             <a href="https://activa-web.vercel.app" target="_blank" rel="noopener noreferrer"
                class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold theme-text-primary flex items-center justify-between transition">
               <span class="flex items-center space-x-2">
-                <i class="fa-solid fa-arrow-up-right-from-square text-indigo-500"></i>
+                <i class="fa-solid fa-arrow-up-right-from-square text-activa-500"></i>
                 <span>Open User Portal</span>
               </span>
               <span class="text-[10px] text-slate-400">Frontend ↗</span>

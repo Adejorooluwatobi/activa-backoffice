@@ -3,7 +3,7 @@
   <!-- Header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-6 border-slate-200 dark:border-slate-800">
     <div>
-      <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30 text-xs font-bold uppercase tracking-wider mb-2">
+      <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-activa-500/15 text-activa-700 dark:text-activa-400 border border-activa-500/30 text-xs font-bold uppercase tracking-wider mb-2">
         <i class="fa-solid fa-list-check"></i>
         <span>Immutable Regulatory Logs</span>
       </div>
@@ -18,7 +18,7 @@
     <div class="flex items-center space-x-3 shrink-0">
       <button (click)="exportCsv()" 
               class="px-4 py-2 theme-surface border hover:border-slate-400 dark:hover:border-slate-600 theme-text-primary rounded-xl text-xs font-semibold transition hover-lift flex items-center space-x-2">
-        <i class="fa-solid fa-file-csv text-cyan-500"></i>
+        <i class="fa-solid fa-file-csv text-activa-500"></i>
         <span>Export Audit Trail</span>
       </button>
     </div>
@@ -32,7 +32,7 @@
       <div>
         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Entity Scope</label>
         <select [ngModel]="selectedEntity()" (ngModelChange)="selectedEntity.set($event)" 
-                class="w-full px-3 py-2.5 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-cyan-500 transition">
+                class="w-full px-3 py-2.5 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-activa-500 transition">
           <option value="all">All Entity Types</option>
           <option value="User">User Accounts</option>
           <option value="Group">Community Groups</option>
@@ -47,7 +47,7 @@
       <div>
         <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Action Type</label>
         <select [ngModel]="selectedAction()" (ngModelChange)="selectedAction.set($event)" 
-                class="w-full px-3 py-2.5 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-cyan-500 transition">
+                class="w-full px-3 py-2.5 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-activa-500 transition">
           <option value="all">All Operations</option>
           <option value="UserBanned">User Suspended</option>
           <option value="UserUnbanned">User Restored</option>
@@ -109,7 +109,7 @@
                         [ngClass]="{
                           'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20': l.action.includes('Banned') || l.action.includes('Deleted'),
                           'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20': l.action.includes('Unbanned') || l.action.includes('Verified'),
-                          'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20': !l.action.includes('Banned') && !l.action.includes('Deleted') && !l.action.includes('Unbanned') && !l.action.includes('Verified')
+                          'bg-activa-500/10 text-activa-700 dark:text-activa-400 border border-activa-500/20': !l.action.includes('Banned') && !l.action.includes('Deleted') && !l.action.includes('Unbanned') && !l.action.includes('Verified')
                         }">
                     {{ l.action }}
                   </span>
@@ -130,7 +130,7 @@
                 <td class="py-3 px-4 text-right font-sans">
                   <button (click)="openDiff(l)" 
                           class="px-2.5 py-1.5 theme-surface border hover:border-slate-400 rounded-xl text-xs font-semibold theme-text-primary transition hover-lift inline-flex items-center space-x-1.5">
-                    <i class="fa-solid fa-code text-cyan-500 text-[10px]"></i>
+                    <i class="fa-solid fa-code text-activa-500 text-[10px]"></i>
                     <span>View JSON Diff</span>
                   </button>
                 </td>

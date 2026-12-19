@@ -12,7 +12,7 @@ import { CommonModule } from '@angular/common';
         
         <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
           <div class="flex items-center space-x-2.5">
-            <i class="fa-solid fa-code-compare text-purple-500 text-sm"></i>
+            <i class="fa-solid fa-code-compare text-activa-500 text-sm"></i>
             <h3 class="text-sm font-extrabold theme-text-primary">{{ title }}</h3>
           </div>
           <button (click)="close.emit()" class="p-1.5 theme-text-muted hover:theme-text-primary">
@@ -66,7 +66,7 @@ export class DiffModalComponent {
       const obj = typeof data === 'string' ? JSON.parse(data) : data;
       const escaped = this.escapeHtml(JSON.stringify(obj, null, 2));
       return escaped
-        .replace(/"([^"\\]*(?:\\.[^"\\]*)*)":/g, '<span class="text-sky-400">"$1"</span>:')
+        .replace(/"([^"\\]*(?:\\.[^"\\]*)*)":/g, '<span class="text-activa-400">"$1"</span>:')
         .replace(/: "([^"\\]*(?:\\.[^"\\]*)*)"/g, ': <span class="text-emerald-300">"$1"</span>')
         .replace(/: (-?\d+(?:\.\d+)?)/g, ': <span class="text-amber-300">$1</span>')
         .replace(/: (true|false|null)/g, ': <span class="text-pink-400">$1</span>');

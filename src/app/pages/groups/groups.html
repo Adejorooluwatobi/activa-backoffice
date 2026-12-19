@@ -28,13 +28,13 @@
       <div class="relative">
         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
         <input type="text" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" placeholder="Search groups or creator..." 
-               class="w-full pl-9 pr-4 py-2.5 theme-input rounded-xl text-xs placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition">
+               class="w-full pl-9 pr-4 py-2.5 theme-input rounded-xl text-xs placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-activa-500 transition">
       </div>
 
       <!-- Category Filter -->
       <div>
         <select [ngModel]="selectedCategory()" (ngModelChange)="selectedCategory.set($event)" 
-                class="w-full px-3 py-2.5 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 transition">
+                class="w-full px-3 py-2.5 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-activa-500 transition">
           <option value="all">All Categories</option>
           <option value="Church & Ministry">Church & Ministry</option>
           <option value="NGO & Non-Profit">NGO & Non-Profit</option>
@@ -45,7 +45,7 @@
       <!-- Status Filter -->
       <div>
         <select [ngModel]="selectedStatus()" (ngModelChange)="selectedStatus.set($event)" 
-                class="w-full px-3 py-2.5 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 transition">
+                class="w-full px-3 py-2.5 theme-input rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-activa-500 transition">
           <option value="all">All Operational Statuses</option>
           <option value="Active">Active Groups</option>
           <option value="Suspended">Suspended / Frozen Groups</option>
@@ -88,14 +88,14 @@
                     <div class="font-bold theme-text-primary text-xs flex items-center space-x-1.5">
                       <span>{{ g.name }}</span>
                       @if (g.isVerified) {
-                        <i class="fa-solid fa-circle-check text-blue-500 text-xs" title="Verified Chapter"></i>
+                        <i class="fa-solid fa-circle-check text-activa-500 text-xs" title="Verified Chapter"></i>
                       }
                     </div>
                     <div class="text-[11px] theme-text-muted line-clamp-1">{{ g.description }}</div>
                     <div class="flex items-center space-x-1 pt-0.5">
                       <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold theme-text-muted">{{ g.category }}</span>
                       @for (t of g.topics.slice(0, 2); track t) {
-                        <span class="text-[10px] text-indigo-500">#{{ t }}</span>
+                        <span class="text-[10px] text-activa-500">#{{ t }}</span>
                       }
                     </div>
                   </div>
@@ -120,7 +120,7 @@
                   <div class="space-y-0.5">
                     <div class="flex items-center space-x-2">
                       <span title="Lectures"><i class="fa-solid fa-chalkboard text-slate-400 text-xs mr-1"></i>{{ g.lecturesCount }}</span>
-                      <span title="Activities" class="text-indigo-600 dark:text-indigo-400"><i class="fa-solid fa-bolt text-amber-500 text-xs mr-1"></i>{{ g.activitiesCount || 0 }}</span>
+                      <span title="Activities" class="text-activa-700 dark:text-activa-400"><i class="fa-solid fa-bolt text-amber-500 text-xs mr-1"></i>{{ g.activitiesCount || 0 }}</span>
                     </div>
                     <div class="text-[10px] font-semibold theme-text-muted">{{ g.enabledModulesCount || 0 }} modules enabled</div>
                   </div>
@@ -138,8 +138,8 @@
                 <td class="py-3.5 px-4">
                   <button (click)="toggleVerified(g)" 
                           class="px-2.5 py-1 rounded-xl text-xs font-semibold transition"
-                          [ngClass]="g.isVerified ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30' : 'theme-surface border theme-text-muted hover:border-slate-400'">
-                    <i class="fa-solid mr-1" [ngClass]="g.isVerified ? 'fa-circle-check text-blue-500' : 'fa-certificate'"></i>
+                          [ngClass]="g.isVerified ? 'bg-activa-500/15 text-activa-700 dark:text-activa-400 border border-activa-500/30' : 'theme-surface border theme-text-muted hover:border-slate-400'">
+                    <i class="fa-solid mr-1" [ngClass]="g.isVerified ? 'fa-circle-check text-activa-500' : 'fa-certificate'"></i>
                     <span>{{ g.isVerified ? 'Verified' : 'Verify' }}</span>
                   </button>
                 </td>
